@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CookMap — Mapa Mental Gastronômico</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #18181b;
+      color: #f4f4f5;
+      overflow: hidden;
+    }
+    header {
+      min-height: 58px;
+      padding: 8px 20px;
+      background-color: #27272a;
+      border-bottom: 1px solid #3f3f46;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .btn-geral {
+      background: #3f3f46;
+      color: #f4f4f5;
+      border: 1px solid #52525b;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-geral:hover { background: #52525b; }
+    .legenda {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: #e4e4e7;
+      border: 1px solid transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tag-btn:hover, .tag-btn.ativo {
+      background: #3f3f46;
+      border-color: #52525b;
+    }
+    .bolinha {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .workspace {
+      display: flex;
+      width: 100vw;
+      height: calc(100vh - 58px);
+      position: relative;
+    }
+    #mapa {
+      flex: 1;
+      height: 100%;
+    }
+    #gaveta {
+      width: 360px;
+      max-width: 90vw;
+      background: #27272a;
+      border-left: 1px solid #3f3f46;
+      padding: 20px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #gaveta.aberta { display: flex; }
+    .gaveta-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gaveta-topo h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .btn-fechar {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .btn-fechar:hover { color: #ffffff; }
+    .busca-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #f4f4f5;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .lista-az {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lista-az li {
+      padding: 9px 12px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+    .lista-az li:hover {
+      border-color: #71717a;
+      background: #202024;
+    }
+    .badge-tipo {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 600;
+      align-self: flex-start;
+    }
+    .descricao-item {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #d4d4d8;
+      background: #18181b;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+    }
+    .btn-focar {
+      width: 100%;
+      padding: 10px;
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-focar:hover { background: #34d399; }
+    .grupo-relacao h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+    }
+    .btn-voltar {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      padding: 0;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .btn-voltar:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 onclick="renderizarMapa(null)">🍳 CookMap</h1>
+      <button class="btn-geral" onclick="renderizarMapa(null)">Mapa completo</button>
+    </div>
+    <nav class="legenda" id="menu-categorias"></nav>
+  </header>
+
+  <div class="workspace">
+    <div id="mapa"></div>
+    <aside id="gaveta"></aside>
+  </div>
+
+  <script>
+    const DADOS_COOKMAP = {
+      itens: [
+        {
+          id: "roux",
+          nome: "Roux",
+          tipo: "tecnica",
+          descricao: "Mistura cozida de gordura e farinha em partes iguais, usada como agente espessante de molhos."
+        },
+        {
+          id: "bechamel",
+          nome: "Béchamel",
+          tipo: "preparo_base",
+          descricao: "Molho branco clássico feito com roux branco e leite infusionado."
+        },
+        {
+          id: "sufle",
+          nome: "Suflê",
+          tipo: "receita",
+          descricao: "Preparação aerada assada feita com base de béchamel e claras em neve."
+        },
+        {
+          id: "molho-mae",
+          nome: "Molho mãe",
+          tipo: "categoria",
+          descricao: "Os cinco molhos fundamentais da cozinha clássica francesa codificados por Escoffier."
+        },
+        {
+          id: "francesa",
+          nome: "Cozinha francesa",
+          tipo: "cozinha",
+          descricao: "Base técnica e codificação clássica da gastronomia ocidental."
+        },
+        {
+          id: "manteiga",
+          nome: "Manteiga",
+          tipo: "ingrediente",
+          descricao: "Emulsão de gordura láctea (mín. 80%) usada para emulsificar, dourar, dar sabor e compor o roux."
+        },
+        {
+          id: "farinha-de-trigo",
+          nome: "Farinha de trigo",
+          tipo: "ingrediente",
+          descricao: ""
+        }
+      ],
+      ligacoes: [
+        { de: "roux", para: "manteiga", relacao: "feito_com" },
+        { de: "roux", para: "farinha-de-trigo", relacao: "feito_com" },
+        { de: "bechamel", para: "roux", relacao: "feito_com" },
+        { de: "bechamel", para: "molho-mae", relacao: "e_um" },
+        { de: "bechamel", para: "francesa", relacao: "origem" },
+        { de: "sufle", para: "bechamel", relacao: "feito_com" }
+      ]
+    };
+
+    const configTipos = {
+      ingrediente: { label: "Ingrediente", plural: "Ingredientes", cor: "#f59e0b" },
+      tecnica: { label: "Técnica", plural: "Técnicas", cor: "#3b82f6" },
+      preparo_base: { label: "Preparo Base", plural: "Preparos Base", cor: "#10b981" },
+      receita: { label: "Receita", plural: "Receitas", cor: "#ec4899" },
+      categoria: { label: "Categoria", plural: "Categorias", cor: "#8b5cf6" },
+      cozinha: { label: "Cozinha", plural: "Cozinhas", cor: "#ef4444" }
+    };
+
+    const rotulosCurtosSeta = {
+      feito_com: "feito com",
+      derivado_de: "derivado de",
+      e_um: "é um",
+      origem: "origem"
+    };
+
+    const todosItens = DADOS_COOKMAP.itens;
+    const todasLigacoes = DADOS_COOKMAP.ligacoes;
+    let network = null;
+
+    function iniciar() {
+      montarMenuTopo();
+      renderizarMapa(null);
+    }
+
+    function montarMenuTopo() {
+      const nav = document.getElementById("menu-categorias");
+      nav.innerHTML = Object.entries(configTipos).map(([tipo, info]) => `
+        <button class="tag-btn" data-tipo="${tipo}" onclick="abrirListaCategoria('${tipo}')">
+          <span class="bolinha" style="background:${info.cor}"></span>
+          ${info.label}
+        </button>
+      `).join("");
+    }
+
+    function marcarCategoriaAtiva(tipoAtivo) {
+      document.querySelectorAll(".tag-btn").forEach(btn => {
+        btn.classList.toggle("ativo", btn.dataset.tipo === tipoAtivo);
+      });
+    }
+
+    function abrirListaCategoria(tipo, filtroTexto = "") {
+      marcarCategoriaAtiva(tipo);
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
+
+      const info = configTipos[tipo];
+      const filtrados = todosItens
+        .filter(i => i.tipo === tipo && i.nome.toLowerCase().includes(filtroTexto.toLowerCase()))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+      gaveta.innerHTML = `
+        <div class="gaveta-topo">
+          <h2>${info.plural} (${filtrados.length})</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+        <input
+          class="busca-input"
+          type="text"
+          placeholder="Filtrar ${info.plural.toLowerCase()}..."
+          value="${filtroTexto}"
+          oninput="abrirListaCategoria('${tipo}', this.value)"
+        />
+        <ul class="lista-az">
+          ${filtrados.map(item => `
+            <li onclick="abrirDetalheItem('${item.id}')">
+              <span>${item.nome}</span>
+              <span style="color:#71717a">→</span>
+            </li>
+          `).join("") || `<li style="color:#71717a; cursor:default">Nenhum item encontrado.</li>`}
+        </ul>
+      `;
+    }
+
+    function abrirDetalheItem(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      if (!item) return;
+
+      marcarCategoriaAtiva(item.tipo);
+      const info = configTipos[item.tipo];
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
+
+      const conexoes = todasLigacoes
+        .filter(l => l.de === item.id || l.para === item.id)
+        .map(l => {
+          const outroId = l.de === item.id ? l.para : l.de;
+          const outroItem = todosItens.find(i => i.id === outroId);
+          return {
+            outro: outroItem,
+            rotulo: rotulosCurtosSeta[l.relacao] || l.relacao
+          };
+        })
+        .filter(c => c.outro);
+
+      const porTipo = {};
+      conexoes.forEach(c => {
+        if (!porTipo[c.outro.tipo]) porTipo[c.outro.tipo] = [];
+        porTipo[c.outro.tipo].push(c);
+      });
+
+      const blocosConexoes = Object.entries(porTipo).map(([tipoVizinho, lista]) => {
+        const infoVizinho = configTipos[tipoVizinho];
+        return `
+          <div class="grupo-relacao">
+            <h3>${infoVizinho.plural}</h3>
+            <ul class="lista-az">
+              ${lista.map(c => `
+                <li onclick="abrirDetalheItem('${c.outro.id}')">
+                  <span>${c.outro.nome}</span>
+                  <span style="font-size:0.75rem; color:#a1a1aa">${c.rotulo}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        `;
+      }).join("");
+
+      gaveta.innerHTML = `
+        <button class="btn-voltar" onclick="abrirListaCategoria('${item.tipo}')">← Voltar para ${info.plural}</button>
+        <div class="gaveta-topo">
+          <h2>${item.nome}</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+        <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+        ${item.descricao ? `<p class="descricao-item">${item.descricao}</p>` : ""}
+        <button class="btn-focar" onclick="renderizarMapa('${item.id}')">🎯 Ver no mapa</button>
+        ${blocosConexoes || `<p style="color:#71717a; font-size:0.85rem">Sem conexões registradas.</p>`}
+      `;
+    }
+
+    function fecharGaveta() {
+      document.getElementById("gaveta").classList.remove("aberta");
+      marcarCategoriaAtiva(null);
+    }
+
+    function renderizarMapa(focoItemId) {
+      let itensVisiveis = todosItens;
+      let ligacoesVisiveis = todasLigacoes;
+
+      if (focoItemId) {
+        ligacoesVisiveis = todasLigacoes.filter(l => l.de === focoItemId || l.para === focoItemId);
+        const idsVizinhos = new Set([focoItemId]);
+        ligacoesVisiveis.forEach(l => {
+          idsVizinhos.add(l.de);
+          idsVizinhos.add(l.para);
+        });
+        itensVisiveis = todosItens.filter(i => idsVizinhos.has(i.id));
+      }
+
+      const nodes = new vis.DataSet(
+        itensVisiveis.map(item => ({
+          id: item.id,
+          label: item.nome,
+          color: {
+            background: configTipos[item.tipo]?.cor || "#71717a",
+            border: item.id === focoItemId ? "#facc15" : "#ffffff"
+          },
+          font: { color: "#ffffff", size: 16, bold: true },
+          shape: "box",
+          margin: 12,
+          borderWidth: item.id === focoItemId ? 3 : 1.5
+        }))
+      );
+
+      const edges = new vis.DataSet(
+        ligacoesVisiveis.map(lig => ({
+          from: lig.de,
+          to: lig.para,
+          label: rotulosCurtosSeta[lig.relacao] || lig.relacao,
+          arrows: "to",
+          font: { color: "#a1a1aa", size: 12, strokeWidth: 0 },
+          color: { color: "#71717a" }
+        }))
+      );
+
+      const container = document.getElementById("mapa");
+      network = new vis.Network(container, { nodes, edges }, {
+        physics: {
+          stabilization: true,
+          barnesHut: { springLength: 170 }
+        }
+      });
+
+      network.on("click", params => {
+        if (params.nodes.length > 0) {
+          abrirDetalheItem(params.nodes[0]);
+        }
+      });
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

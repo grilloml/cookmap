@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>CookMap — Mapa Mental Gastronômico</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #18181b;
+      color: #f4f4f5;
+      overflow: hidden;
+    }
+    header {
+      height: 58px;
+      padding: 0 20px;
+      background-color: #27272a;
+      border-bottom: 1px solid #3f3f46;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .btn-geral {
+      background: #3f3f46;
+      color: #f4f4f5;
+      border: 1px solid #52525b;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-geral:hover { background: #52525b; }
+    .btn-novo {
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-novo:hover { background: #34d399; }
+    .legenda {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: #e4e4e7;
+      border: 1px solid transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tag-btn:hover, .tag-btn.ativo {
+      background: #3f3f46;
+      border-color: #52525b;
+    }
+    .bolinha {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .workspace {
+      display: flex;
+      width: 100vw;
+      height: calc(100vh - 58px);
+      position: relative;
+    }
+    #mapa {
+      flex: 1;
+      height: 100%;
+    }
+    #gaveta {
+      width: 370px;
+      background: #27272a;
+      border-left: 1px solid #3f3f46;
+      padding: 20px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #gaveta.aberta { display: flex; }
+    .gaveta-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gaveta-topo h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .btn-fechar {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .btn-fechar:hover { color: #ffffff; }
+    .busca-input, .campo-form {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #f4f4f5;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea.campo-form {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .lista-az {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lista-az li {
+      padding: 9px 12px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+    .lista-az li:hover {
+      border-color: #71717a;
+      background: #202024;
+    }
+    .rel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-del-rel {
+      background: transparent;
+      border: 1px solid #3f3f46;
+      color: #a1a1aa;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .btn-del-rel:hover {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .badge-tipo {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 600;
+      align-self: flex-start;
+    }
+    .descricao-item {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #d4d4d8;
+      background: #18181b;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+    }
+    .btn-focar {
+      width: 100%;
+      padding: 10px;
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-focar:hover { background: #34d399; }
+    .btn-secundario {
+      width: 100%;
+      padding: 9px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn-secundario:hover { background: #60a5fa; }
+    .btn-perigo {
+      width: 100%;
+      padding: 9px;
+      background: transparent;
+      color: #f87171;
+      border: 1px solid #7f1d1d;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    .btn-perigo:hover {
+      background: #7f1d1d;
+      color: #ffffff;
+    }
+    .grupo-relacao h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+    }
+    .btn-voltar {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      padding: 0;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .btn-voltar:hover { text-decoration: underline; }
+    .card-form {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-form h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #f4f4f5;
+    }
+    .label-form {
+      font-size: 0.78rem;
+      color: #a1a1aa;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .preview-frase {
+      background: #27272a;
+      border-left: 3px solid #3b82f6;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #e4e4e7;
+      border-radius: 4px;
+    }
+    .feedback-msg {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .feedback-msg.ok {
+      display: block;
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    .feedback-msg.erro {
+      display: block;
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+    /* Toast de Desfazer */
+    #toast-desfazer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #27272a;
+      border: 1px solid #52525b;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 50;
+      font-size: 0.88rem;
+    }
+    #toast-desfazer.visivel { display: flex; }
+    .btn-undo {
+      background: #facc15;
+      color: #18181b;
+      border: none;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn-undo:hover { background: #fde047; }
+    /* Modal de Confirmação de Exclusão */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    #modal-overlay.visivel { display: flex; }
+    .modal-box {
+      background: #27272a;
+      border: 1px solid #52525b;
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-box h3 { margin: 0; font-size: 1.1rem; color: #f87171; }
+    .modal-box p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: #d4d4d8; }
+    .modal-lista {
+      max-height: 160px;
+      overflow-y: auto;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 0;
+      font-size: 0.84rem;
+      color: #e4e4e7;
+    }
+    .modal-botoes {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-confirmar-del {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirmar-del:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 onclick="renderizarMapa(null)">🍳 CookMap</h1>
+      <button class="btn-geral" onclick="renderizarMapa(null)">Mapa completo</button>
+      <button class="btn-novo" onclick="abrirFormularioCadastro()">+ Novo</button>
+    </div>
+    <nav class="legenda" id="menu-categorias"></nav>
+  </header>
+
+  <div class="workspace">
+    <div id="mapa"></div>
+    <aside id="gaveta"></aside>
+  </div>
+
+  <div id="toast-desfazer">
+    <span id="toast-texto">Item removido.</span>
+    <button class="btn-undo" onclick="desfazerUltimaExclusao()">↩ Desfazer</button>
+    <button class="btn-fechar" onclick="esconderToast()">✕</button>
+  </div>
+
+  <div id="modal-overlay">
+    <div class="modal-box" id="modal-conteudo"></div>
+  </div>
+
+  <script>
+    const configTipos = {
+      ingrediente: { label: "Ingrediente", plural: "Ingredientes", cor: "#f59e0b" },
+      tecnica: { label: "Técnica", plural: "Técnicas", cor: "#3b82f6" },
+      preparo_base: { label: "Preparo Base", plural: "Preparos Base", cor: "#10b981" },
+      receita: { label: "Receita", plural: "Receitas", cor: "#ec4899" },
+      categoria: { label: "Categoria", plural: "Categorias", cor: "#8b5cf6" },
+      cozinha: { label: "Cozinha", plural: "Cozinhas", cor: "#ef4444" }
+    };
+
+    const rotulosRelacao = {
+      feito_com: "é feito com",
+      derivado_de: "é derivado de",
+      e_um: "é um(a)",
+      origem: "tem origem em"
+    };
+
+    const rotulosCurtosSeta = {
+      feito_com: "feito com",
+      derivado_de: "derivado de",
+      e_um: "é um",
+      origem: "origem"
+    };
+
+    let todosItens = [];
+    let todasLigacoes = [];
+    let network = null;
+    let focoAtual = null;
+
+    async function recarregarDados() {
+      const [resItens, resLigacoes] = await Promise.all([
+        fetch("/itens"),
+        fetch("/ligacoes")
+      ]);
+      todosItens = await resItens.json();
+      todasLigacoes = await resLigacoes.json();
+    }
+
+    async function iniciar() {
+      await recarregarDados();
+      montarMenuTopo();
+      renderizarMapa(null);
+    }
+
+    function montarMenuTopo() {
+      const nav = document.getElementById("menu-categorias");
+      nav.innerHTML = Object.entries(configTipos).map(([tipo, info]) => `
+        <button class="tag-btn" data-tipo="${tipo}" onclick="abrirListaCategoria('${tipo}')">
+          <span class="bolinha" style="background:${info.cor}"></span>
+          ${info.label}
+        </button>
+      `).join("");
+    }
+
+    function marcarCategoriaAtiva(tipoAtivo) {
+      document.querySelectorAll(".tag-btn").forEach(btn => {
+        btn.classList.toggle("ativo", btn.dataset.tipo === tipoAtivo);
+      });
+    }
+
+    function opcoesItensOrdenadas() {
+      return [...todosItens]
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+        .map(i => `<option value="${i.id}">${i.nome} (${configTipos[i.tipo]?.label || i.tipo})</option>`)
+        .join("");
+    }
+
+    function opcoesRelacoes() {
+      return Object.entries(rotulosRelacao)
+        .map(([chave, rotulo]) => `<option value="${chave}">${rotulo}</option>`)
+        .join("");
+    }
+
+    function atualizarPreviewFrase() {
+      const nomeNovo = document.getElementById("novo-nome")?.value.trim() || "[Novo item]";
+      const rel = document.getElementById("novo-relacao")?.value;
+      const destSelect = document.getElementById("novo-destino");
+      const previewEl = document.getElementById("preview-novo");
+      if (!previewEl || !destSelect) return;
+
+      if (!destSelect.value) {
+        previewEl.style.display = "none";
+        return;
+      }
+      const nomeDestino = destSelect.options[destSelect.selectedIndex].text.split(" (")[0];
+      previewEl.style.display = "block";
+      previewEl.innerHTML = `Seta: <strong>${nomeNovo}</strong> — <em>${rotulosRelacao[rel]}</em> → <strong>${nomeDestino}</strong>`;
+    }
+
+    function atualizarPreviewLigacaoExistente() {
+      const deSel = document.getElementById("lig-de");
+      const paraSel = document.getElementById("lig-para");
+      const relSel = document.getElementById("lig-relacao");
+      const prev = document.getElementById("preview-existente");
+      if (!deSel || !paraSel || !relSel || !prev) return;
+
+      const nomeDe = deSel.options[deSel.selectedIndex]?.text.split(" (")[0] || "";
+      const nomePara = paraSel.options[paraSel.selectedIndex]?.text.split(" (")[0] || "";
+      prev.innerHTML = `Seta: <strong>${nomeDe}</strong> — <em>${rotulosRelacao[relSel.value]}</em> → <strong>${nomePara}</strong>`;
+    }
+
+    function abrirFormularioCadastro(mensagem = "", tipoMsg = "") {
+      marcarCategoriaAtiva(null);
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
+
+      const opcoesItens = opcoesItensOrdenadas();
+      const opcoesTipos = Object.entries(configTipos)
+        .map(([chave, info]) => `<option value="${chave}">${info.label}</option>`)
+        .join("");
+
+      gaveta.innerHTML = `
+        <div class="gaveta-topo">
+          <h2>Adicionar ao CookMap</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+
+        <div id="msg-cadastro" class="feedback-msg ${tipoMsg}">${mensagem}</div>
+
+        <form class="card-form" onsubmit="salvarNovoItem(event)">
+          <h3>1. Novo bloco (Item)</h3>
+          <label class="label-form">
+            Nome *
+            <input id="novo-nome" class="campo-form" type="text" placeholder="Ex: Roux branco" oninput="atualizarPreviewFrase()" required />
+          </label>
+          <label class="label-form">
+            Categoria *
+            <select id="novo-tipo" class="campo-form">${opcoesTipos}</select>
+          </label>
+          <label class="label-form">
+            Anotação / Proporção (opcional)
+            <textarea id="novo-desc" class="campo-form" placeholder="Opcional. Deixe vazio para ingredientes simples."></textarea>
+          </label>
+          <label class="label-form">
+            Relação (opcional)
+            <select id="novo-relacao" class="campo-form" onchange="atualizarPreviewFrase()">${opcoesRelacoes()}</select>
+          </label>
+          <label class="label-form">
+            Com qual item existente?
+            <select id="novo-destino" class="campo-form" onchange="atualizarPreviewFrase()">
+              <option value="">— Não conectar agora —</option>
+              ${opcoesItens}
+            </select>
+          </label>
+          <div id="preview-novo" class="preview-frase" style="display:none"></div>
+          <button type="submit" class="btn-focar">Salvar Item</button>
+        </form>
+
+        <form class="card-form" onsubmit="salvarNovaLigacao(event)">
+          <h3>2. Conectar dois blocos que já existem</h3>
+          <label class="label-form">
+            Este bloco...
+            <select id="lig-de" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesItens}</select>
+          </label>
+          <label class="label-form">
+            ...tem a relação...
+            <select id="lig-relacao" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesRelacoes()}</select>
+          </label>
+          <label class="label-form">
+            ...com este bloco:
+            <select id="lig-para" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesItens}</select>
+          </label>
+          <div id="preview-existente" class="preview-frase"></div>
+          <button type="submit" class="btn-secundario">Salvar Ligação</button>
+        </form>
+      `;
+      atualizarPreviewLigacaoExistente();
+    }
+
+    async function salvarNovoItem(event) {
+      event.preventDefault();
+      const nome = document.getElementById("novo-nome").value;
+      const tipo = document.getElementById("novo-tipo").value;
+      const descricao = document.getElementById("novo-desc").value;
+      const destino = document.getElementById("novo-destino").value;
+      const relacao = document.getElementById("novo-relacao").value;
+
+      const res = await fetch("/itens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, tipo, descricao })
+      });
+
+      const dados = await res.json();
+      if (!res.ok) {
+        abrirFormularioCadastro(dados.detail || "Erro ao salvar item.", "erro");
+        return;
+      }
+
+      if (destino) {
+        await fetch("/ligacoes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ de: dados.id, para: destino, relacao })
+        });
+      }
+
+      await recarregarDados();
+      renderizarMapa(focoAtual);
+      abrirFormularioCadastro(`"${dados.nome}" salvo no CookMap!`, "ok");
+    }
+
+    async function salvarNovaLigacao(event) {
+      event.preventDefault();
+      const de = document.getElementById("lig-de").value;
+      const relacao = document.getElementById("lig-relacao").value;
+      const para = document.getElementById("lig-para").value;
+
+      if (de === para) {
+        abrirFormularioCadastro("Escolha dois blocos diferentes para conectar.", "erro");
+        return;
+      }
+
+      const res = await fetch("/ligacoes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ de, para, relacao })
+      });
+
+      const dados = await res.json();
+      if (!res.ok) {
+        abrirFormularioCadastro(dados.detail || "Erro ao criar ligação.", "erro");
+        return;
+      }
+
+      await recarregarDados();
+      renderizarMapa(focoAtual);
+      abrirFormularioCadastro("Ligação salva no CookMap!", "ok");
+    }
+
+    function abrirListaCategoria(tipo, filtroTexto = "") {
+      marcarCategoriaAtiva(tipo);
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
+
+      const info = configTipos[tipo];
+      const filtrados = todosItens
+        .filter(i => i.tipo === tipo && i.nome.toLowerCase().includes(filtroTexto.toLowerCase()))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+      gaveta.innerHTML = `
+        <div class="gaveta-topo">
+          <h2>${info.plural} (${filtrados.length})</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+        <input
+          class="busca-input"
+          type="text"
+          placeholder="Filtrar ${info.plural.toLowerCase()}..."
+          value="${filtroTexto}"
+          oninput="abrirListaCategoria('${tipo}', this.value)"
+          autofocus
+        />
+        <ul class="lista-az">
+          ${filtrados.map(item => `
+            <li onclick="abrirDetalheItem('${item.id}')">
+              <span>${item.nome}</span>
+              <span style="color:#71717a">→</span>
+            </li>
+          `).join("") || `<li style="color:#71717a; cursor:default">Nenhum item encontrado.</li>`}
+        </ul>
+      `;
+    }
+
+    function abrirDetalheItem(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      if (!item) return;
+
+      marcarCategoriaAtiva(item.tipo);
+      const info = configTipos[item.tipo];
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
+
+      const conexoes = todasLigacoes
+        .filter(l => l.de === item.id || l.para === item.id)
+        .map(l => {
+          const outroId = l.de === item.id ? l.para : l.de;
+          const outroItem = todosItens.find(i => i.id === outroId);
+          return {
+            outro: outroItem,
+            rawLigacao: l,
+            rotulo: rotulosCurtosSeta[l.relacao] || l.relacao
+          };
+        })
+        .filter(c => c.outro);
+
+      const porTipo = {};
+      conexoes.forEach(c => {
+        if (!porTipo[c.outro.tipo]) porTipo[c.outro.tipo] = [];
+        porTipo[c.outro.tipo].push(c);
+      });
+
+      const blocosConexoes = Object.entries(porTipo).map(([tipoVizinho, lista]) => {
+        const infoVizinho = configTipos[tipoVizinho];
+        return `
+          <div class="grupo-relacao">
+            <h3>${infoVizinho.plural}</h3>
+            <ul class="lista-az">
+              ${lista.map(c => `
+                <li onclick="abrirDetalheItem('${c.outro.id}')">
+                  <span>${c.outro.nome}</span>
+                  <div class="rel-actions">
+                    <span style="font-size:0.75rem; color:#a1a1aa">${c.rotulo}</span>
+                    <button
+                      class="btn-del-rel"
+                      title="Remover esta ligação"
+                      onclick="event.stopPropagation(); removerLigacaoUnica('${c.rawLigacao.de}', '${c.rawLigacao.para}', '${c.rawLigacao.relacao}', '${item.id}')"
+                    >✕</button>
+                  </div>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        `;
+      }).join("");
+
+      gaveta.innerHTML = `
+        <button class="btn-voltar" onclick="abrirListaCategoria('${item.tipo}')">← Voltar para ${info.plural}</button>
+        <div class="gaveta-topo">
+          <h2>${item.nome}</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+        <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+        ${item.descricao ? `<p class="descricao-item">${item.descricao}</p>` : ""}
+        <button class="btn-focar" onclick="renderizarMapa('${item.id}')">🎯 Ver no mapa</button>
+        ${blocosConexoes || `<p style="color:#71717a; font-size:0.85rem">Sem conexões registradas.</p>`}
+        <button class="btn-perigo" onclick="abrirModalExclusao('${item.id}')">🗑 Excluir "${item.nome}"</button>
+      `;
+    }
+
+    async function removerLigacaoUnica(de, para, relacao, itemAtualId) {
+      const res = await fetch("/ligacoes", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ de, para, relacao })
+      });
+      if (!res.ok) return;
+
+      await recarregarDados();
+      renderizarMapa(focoAtual);
+      abrirDetalheItem(itemAtualId);
+      mostrarToast("Ligação removida.");
+    }
+
+    function abrirModalExclusao(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      if (!item) return;
+
+      const ligacoesAfetadas = todasLigacoes.filter(l => l.de === itemId || l.para === itemId);
+      const linhasLista = ligacoesAfetadas.map(l => {
+        const nomeDe = todosItens.find(i => i.id === l.de)?.nome || l.de;
+        const nomePara = todosItens.find(i => i.id === l.para)?.nome || l.para;
+        return `<li>${nomeDe} <em>(${rotulosCurtosSeta[l.relacao]})</em> → ${nomePara}</li>`;
+      }).join("");
+
+      const avisoLigacoes = ligacoesAfetadas.length > 0
+        ? `<p>Ele possui <strong>${ligacoesAfetadas.length} ligação(ões)</strong> que também serão perdidas:</p>
+           <ul class="modal-lista">${linhasLista}</ul>`
+        : `<p>Ele não possui nenhuma ligação registrada.</p>`;
+
+      document.getElementById("modal-conteudo").innerHTML = `
+        <h3>Excluir "${item.nome}"?</h3>
+        ${avisoLigacoes}
+        <div class="modal-botoes">
+          <button class="btn-geral" onclick="fecharModalExclusao()">Cancelar</button>
+          <button class="btn-confirmar-del" onclick="confirmarExclusaoItem('${item.id}')">Sim, excluir</button>
+        </div>
+      `;
+      document.getElementById("modal-overlay").classList.add("visivel");
+    }
+
+    function fecharModalExclusao() {
+      document.getElementById("modal-overlay").classList.remove("visivel");
+    }
+
+    async function confirmarExclusaoItem(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      fecharModalExclusao();
+
+      const res = await fetch(`/itens/${itemId}`, { method: "DELETE" });
+      if (!res.ok) return;
+
+      if (focoAtual === itemId) focoAtual = null;
+      await recarregarDados();
+      fecharGaveta();
+      renderizarMapa(focoAtual);
+      mostrarToast(`"${item?.nome || "Item"}" excluído.`);
+    }
+
+    function mostrarToast(texto) {
+      document.getElementById("toast-texto").textContent = texto;
+      document.getElementById("toast-desfazer").classList.add("visivel");
+    }
+
+    function esconderToast() {
+      document.getElementById("toast-desfazer").classList.remove("visivel");
+    }
+
+    async function desfazerUltimaExclusao() {
+      const res = await fetch("/desfazer", { method: "POST" });
+      if (!res.ok) return;
+
+      esconderToast();
+      await recarregarDados();
+      renderizarMapa(focoAtual);
+    }
+
+    function fecharGaveta() {
+      document.getElementById("gaveta").classList.remove("aberta");
+      marcarCategoriaAtiva(null);
+    }
+
+    function renderizarMapa(focoItemId) {
+      focoAtual = focoItemId;
+      let itensVisiveis = todosItens;
+      let ligacoesVisiveis = todasLigacoes;
+
+      if (focoItemId) {
+        ligacoesVisiveis = todasLigacoes.filter(l => l.de === focoItemId || l.para === focoItemId);
+        const idsVizinhos = new Set([focoItemId]);
+        ligacoesVisiveis.forEach(l => {
+          idsVizinhos.add(l.de);
+          idsVizinhos.add(l.para);
+        });
+        itensVisiveis = todosItens.filter(i => idsVizinhos.has(i.id));
+      }
+
+      const nodes = new vis.DataSet(
+        itensVisiveis.map(item => ({
+          id: item.id,
+          label: item.nome,
+          color: {
+            background: configTipos[item.tipo]?.cor || "#71717a",
+            border: item.id === focoItemId ? "#facc15" : "#ffffff"
+          },
+          font: { color: "#ffffff", size: 16, bold: true },
+          shape: "box",
+          margin: 12,
+          borderWidth: item.id === focoItemId ? 3 : 1.5
+        }))
+      );
+
+      const edges = new vis.DataSet(
+        ligacoesVisiveis.map(lig => ({
+          from: lig.de,
+          to: lig.para,
+          label: rotulosCurtosSeta[lig.relacao] || lig.relacao,
+          arrows: "to",
+          font: { color: "#a1a1aa", size: 12, strokeWidth: 0 },
+          color: { color: "#71717a" }
+        }))
+      );
+
+      const container = document.getElementById("mapa");
+      network = new vis.Network(container, { nodes, edges }, {
+        physics: {
+          stabilization: true,
+          barnesHut: { springLength: 170 }
+        }
+      });
+
+      network.on("click", params => {
+        if (params.nodes.length > 0) {
+          abrirDetalheItem(params.nodes[0]);
+        }
+      });
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

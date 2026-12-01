@@ -1,0 +1,54 @@
+{
+  "itens": [
+    {
+      "id": "roux",
+      "nome": "Roux",
+      "tipo": "tecnica",
+      "descricao": "Mistura cozida de gordura e farinha em partes iguais, usada como agente espessante de molhos."
+    },
+    {
+      "id": "bechamel",
+      "nome": "Béchamel",
+      "tipo": "preparo_base",
+      "descricao": "Molho branco clássico feito com roux branco e leite infusionado."
+    },
+    {
+      "id": "sufle",
+      "nome": "Suflê",
+      "tipo": "receita",
+      "descricao": "Preparação aerada assada feita com base de béchamel e claras em neve."
+    },
+    {
+      "id": "molho-mae",
+      "nome": "Molho mãe",
+      "tipo": "categoria",
+      "descricao": "Os cinco molhos fundamentais da cozinha clássica francesa codificados por Escoffier."
+    },
+    {
+      "id": "francesa",
+      "nome": "Cozinha francesa",
+      "tipo": "cozinha",
+      "descricao": "Base técnica e codificação clássica da gastronomia ocidental."
+    },
+    {
+      "id": "manteiga",
+      "nome": "Manteiga",
+      "tipo": "ingrediente",
+      "descricao": "Emulsão de gordura láctea (mín. 80%) usada para emulsificar, dourar, dar sabor e compor o roux."
+    },
+    {
+      "id": "farinha-de-trigo",
+      "nome": "Farinha de trigo",
+      "tipo": "ingrediente",
+      "descricao": ""
+    }
+  ],
+  "ligacoes": [
+    { "de": "roux", "para": "manteiga", "relacao": "feito_com" },
+    { "de": "roux", "para": "farinha-de-trigo", "relacao": "feito_com" },
+    { "de": "bechamel", "para": "roux", "relacao": "feito_com" },
+    { "de": "bechamel", "para": "molho-mae", "relacao": "e_um" },
+    { "de": "bechamel", "para": "francesa", "relacao": "origem" },
+    { "de": "sufle", "para": "bechamel", "relacao": "feito_com" }
+  ]
+}
