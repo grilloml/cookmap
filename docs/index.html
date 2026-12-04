@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CookMap — Mapa Mental Gastronômico</title>
+  <title>CookMap — Atlas & Apostila Gastronômica</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
   <style>
@@ -19,14 +19,14 @@
     }
     header {
       min-height: 60px;
-      padding: 8px 20px;
-      background-color: #27272a;
+      padding: 8px 22px;
+      background-color: #202024;
       border-bottom: 1px solid #3f3f46;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       position: relative;
       z-index: 30;
     }
@@ -37,43 +37,57 @@
       flex-wrap: wrap;
     }
     header h1 {
-      margin: 0;
+      margin: 0 8px 0 0;
       font-size: 1.15rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
+    .nav-principal {
+      display: flex;
+      gap: 6px;
+      background: #18181b;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #3f3f46;
+    }
+    .btn-nav {
+      background: transparent;
+      color: #a1a1aa;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-nav:hover { color: #f4f4f5; }
+    .btn-nav.ativo { background: #3f3f46; color: #ffffff; }
     .btn-topo {
-      background: #3f3f46;
+      background: #27272a;
       color: #f4f4f5;
       border: 1px solid #52525b;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 6px;
       font-size: 0.8rem;
       cursor: pointer;
     }
-    .btn-topo:hover, .btn-topo.ativo { background: #52525b; border-color: #a1a1aa; }
-    .controles-meio {
+    .btn-topo:hover, .btn-topo.ativo { background: #3f3f46; border-color: #a1a1aa; }
+    .controles-direita {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-    }
-    .select-capitulo {
-      background: #18181b;
-      color: #f4f4f5;
-      border: 1px solid #52525b;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
     }
     .busca-wrapper {
       position: relative;
-      width: 230px;
+      width: 240px;
     }
     .busca-global {
       width: 100%;
-      padding: 6px 10px;
-      border-radius: 6px;
+      padding: 7px 11px;
+      border-radius: 7px;
       border: 1px solid #52525b;
       background: #18181b;
       color: #f4f4f5;
@@ -88,10 +102,10 @@
       background: #27272a;
       border: 1px solid #52525b;
       border-radius: 8px;
-      max-height: 280px;
+      max-height: 300px;
       overflow-y: auto;
       display: none;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.65);
       z-index: 50;
     }
     .busca-resultados.visivel { display: block; }
@@ -107,337 +121,445 @@
     }
     .busca-item:last-child { border-bottom: none; }
     .busca-item:hover { background: #3f3f46; }
-    .legenda {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .tag-btn {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: transparent;
-      color: #e4e4e7;
-      border: 1px solid transparent;
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .tag-btn:hover, .tag-btn.ativo {
-      background: #3f3f46;
-      border-color: #52525b;
-    }
-    .bolinha {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
     .workspace {
       display: flex;
       width: 100vw;
       height: calc(100vh - 60px);
       position: relative;
     }
-    #indice-lateral {
-      width: 265px;
-      max-width: 80vw;
-      background: #202024;
-      border-right: 1px solid #3f3f46;
-      padding: 16px;
-      overflow-y: auto;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 20;
-    }
-    #indice-lateral.aberto { display: flex; }
-    .indice-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #3f3f46;
-      padding-bottom: 8px;
-    }
-    .indice-topo h2 {
-      margin: 0;
-      font-size: 0.92rem;
-      color: #f4f4f5;
-    }
-    .indice-subtitulo {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #a1a1aa;
-      margin: 4px 0 6px 0;
-    }
-    .indice-lista {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .indice-item {
-      padding: 8px 10px;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 7px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.84rem;
-    }
-    .indice-item:hover {
-      border-color: #71717a;
-      background: #27272a;
-    }
-    .indice-item.selecionado {
-      border-color: #facc15;
-      background: #27272a;
-      font-weight: 600;
-    }
-    .indice-item-esq {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow: hidden;
-    }
-    .indice-item-nome {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #mapa {
-      flex: 1;
-      height: 100%;
-    }
-    #apostila-view {
-      flex: 1;
-      height: 100%;
-      overflow-y: auto;
-      padding: 28px 36px;
-      display: none;
-    }
-    .cap-secao {
-      max-width: 1050px;
-      margin: 0 auto 36px auto;
-    }
-    .cap-titulo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid #3f3f46;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-    }
-    .cap-titulo h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: #f4f4f5;
-    }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-    }
-    .card-estudo {
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .card-estudo:hover {
-      border-color: #71717a;
-      transform: translateY(-2px);
-    }
-    .card-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-topo h3 {
-      margin: 0;
-      font-size: 1rem;
-    }
-    .card-desc {
-      margin: 0;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      color: #d4d4d8;
-    }
-    .card-tags-comp {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: auto;
-      padding-top: 6px;
-    }
-    .mini-chip {
-      font-size: 0.72rem;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      color: #a1a1aa;
-      padding: 2px 7px;
-      border-radius: 5px;
-    }
-    #gaveta {
-      width: 380px;
-      max-width: 92vw;
-      background: #27272a;
-      border-left: 1px solid #3f3f46;
-      padding: 20px;
-      overflow-y: auto;
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      z-index: 25;
-    }
-    #gaveta.aberta { display: flex; }
-    .gaveta-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .gaveta-topo h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-    .btn-fechar {
-      background: none;
-      border: none;
-      color: #a1a1aa;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-    .btn-fechar:hover { color: #ffffff; }
-    .busca-input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #3f3f46;
-      background: #18181b;
-      color: #f4f4f5;
-      font-size: 0.88rem;
-      font-family: inherit;
-    }
-    .lista-az {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .lista-az li {
-      padding: 8px 11px;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.86rem;
-      gap: 8px;
-    }
-    .lista-az li:hover { border-color: #71717a; background: #202024; }
     .badge-tipo {
       font-size: 0.7rem;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       color: #ffffff;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
-    .descricao-item {
-      margin: 0;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #d4d4d8;
-      background: #18181b;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #3f3f46;
+    .bolinha {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
     }
-    .btn-focar {
-      width: 100%;
-      padding: 9px;
+    #view-home {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      padding: 36px 24px 60px 24px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.09), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.09), transparent 40%),
+        #18181b;
+    }
+    .home-container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .hero-capa {
+      background: #202024;
+      border: 1px solid #3f3f46;
+      border-radius: 18px;
+      padding: 36px 40px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    @media (max-width: 780px) {
+      .hero-capa { grid-template-columns: 1fr; padding: 26px; }
+    }
+    .hero-tag {
+      display: inline-block;
+      background: #27272a;
+      border: 1px solid #52525b;
+      color: #facc15;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .hero-capa h2 { margin: 0 0 12px 0; font-size: 2.1rem; line-height: 1.15; }
+    .hero-capa p { margin: 0 0 22px 0; font-size: 0.98rem; line-height: 1.55; color: #d4d4d8; }
+    .hero-acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-hero-primario {
       background: #10b981;
       color: #064e3b;
       font-weight: 700;
       border: none;
-      border-radius: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
       cursor: pointer;
-      font-size: 0.88rem;
     }
-    .btn-focar:hover { background: #34d399; }
-    .grupo-relacao h3 {
-      margin: 0 0 6px 0;
-      font-size: 0.76rem;
+    .btn-hero-secundario {
+      background: #27272a;
+      color: #f4f4f5;
+      font-weight: 600;
+      border: 1px solid #52525b;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .hero-ilustracao {
+      background: #18181b;
+      border: 1px dashed #52525b;
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-emojis { font-size: 2.6rem; letter-spacing: 6px; }
+    .hero-ilustracao small { color: #a1a1aa; font-size: 0.82rem; line-height: 1.4; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+    .stat-box {
+      background: #202024;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+    }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: #f4f4f5; }
+    .stat-label { font-size: 0.8rem; color: #a1a1aa; margin-top: 2px; }
+    .home-capitulos h3 { margin: 0 0 14px 0; font-size: 1.15rem; color: #e4e4e7; }
+    .caps-lista-home {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .cap-card-home {
+      background: #202024;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cap-card-home h4 { margin: 0; font-size: 1.02rem; }
+    .cap-card-home p { margin: 0; font-size: 0.82rem; color: #a1a1aa; }
+    .cap-card-botoes { display: flex; gap: 8px; margin-top: auto; }
+    #view-mapa {
+      flex: 1;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+    }
+    .barra-mapa {
+      background: #27272a;
+      border-bottom: 1px solid #3f3f46;
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .barra-mapa-esq, .barra-mapa-dir {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-capitulo {
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid #52525b;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .legenda-compacta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #d4d4d8;
+    }
+    .legenda-item { display: flex; align-items: center; gap: 5px; }
+    #mapa-canvas { flex: 1; width: 100%; height: 100%; }
+    #view-apostila { flex: 1; height: 100%; display: none; }
+    .sumario-apostila {
+      width: 280px;
+      background: #202024;
+      border-right: 1px solid #3f3f46;
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sumario-apostila h2 {
+      margin: 0;
+      font-size: 0.95rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #a1a1aa;
+      letter-spacing: 0.06em;
+      color: #facc15;
+      border-bottom: 1px solid #3f3f46;
+      padding-bottom: 8px;
     }
-    .btn-voltar {
-      background: none;
-      border: none;
-      color: #60a5fa;
-      padding: 0;
+    .sumario-cap { display: flex; flex-direction: column; gap: 4px; }
+    .sumario-cap-titulo {
       font-size: 0.84rem;
+      font-weight: 700;
+      color: #f4f4f5;
+      padding: 5px 8px;
+      border-radius: 6px;
       cursor: pointer;
+    }
+    .sumario-cap-titulo:hover { background: #27272a; }
+    .sumario-sublista {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 12px;
+      border-left: 1px solid #3f3f46;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sumario-sublista li {
+      font-size: 0.8rem;
+      color: #a1a1aa;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sumario-sublista li:hover { background: #27272a; color: #ffffff; }
+    .folha-apostila-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 24px 80px 24px;
+      background: #141417;
+    }
+    .folha-papel {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #1e1e22;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 44px 52px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+    }
+    @media (max-width: 780px) {
+      .sumario-apostila { display: none; }
+      .folha-papel { padding: 26px 20px; }
+    }
+    .apostila-capitulo { margin-bottom: 48px; }
+    .apostila-cap-header {
+      border-bottom: 2px solid #52525b;
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .apostila-cap-header h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #f4f4f5;
+    }
+    .apostila-verbete { padding: 18px 0; border-bottom: 1px solid #2e2e34; }
+    .apostila-verbete:last-child { border-bottom: none; }
+    .verbete-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .verbete-titulo-grupo { display: flex; align-items: center; gap: 10px; }
+    .verbete-titulo-grupo h3 { margin: 0; font-size: 1.15rem; color: #ffffff; cursor: pointer; }
+    .verbete-titulo-grupo h3:hover { color: #34d399; text-decoration: underline; }
+    .verbete-acoes { display: flex; gap: 6px; }
+    .verbete-texto { margin: 0 0 10px 0; font-size: 0.94rem; line-height: 1.6; color: #d4d4d8; }
+    .verbete-meta-linha { font-size: 0.82rem; color: #a1a1aa; margin-top: 6px; }
+    .tabela-mini-apostila {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.86rem;
+    }
+    .tabela-mini-apostila th, .tabela-mini-apostila td {
+      border: 1px solid #3f3f46;
+      padding: 6px 10px;
       text-align: left;
     }
+    .tabela-mini-apostila th { background: #27272a; color: #a1a1aa; }
+    #view-ficha {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      padding: 30px 24px 80px 24px;
+      display: none;
+      background: #141417;
+    }
+    .ficha-container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #202024;
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
+      padding: 34px 40px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    @media (max-width: 700px) {
+      .ficha-container { padding: 22px 18px; }
+    }
+    .ficha-nav-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #3f3f46;
+      padding-bottom: 14px;
+    }
+    .ficha-cabecalho h2 {
+      margin: 8px 0 6px 0;
+      font-size: 1.85rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .ficha-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mini-chip {
+      font-size: 0.76rem;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      color: #d4d4d8;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .ficha-resumo {
+      background: #18181b;
+      border-left: 4px solid #10b981;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: #e4e4e7;
+      margin: 0;
+    }
+    .ficha-secao h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #facc15;
+      border-bottom: 1px solid #3f3f46;
+      padding-bottom: 6px;
+    }
+    .tabela-ficha { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .tabela-ficha th {
+      background: #18181b;
+      color: #a1a1aa;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid #3f3f46;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .tabela-ficha td { padding: 10px 14px; border: 1px solid #3f3f46; color: #f4f4f5; }
+    .lista-passos {
+      margin: 0;
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e4e4e7;
+    }
+    .conexoes-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-conexao {
+      background: #18181b;
+      border: 1px solid #52525b;
+      color: #f4f4f5;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-conexao:hover { border-color: #10b981; background: #27272a; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1 onclick="resetarParaMapaGeral()">🍳 CookMap</h1>
-      <button class="btn-topo ativo" id="btn-modo-mapa" onclick="alternarModo('mapa')">Mapa</button>
-      <button class="btn-topo" id="btn-modo-apostila" onclick="alternarModo('apostila')">📖 Apostila</button>
+      <h1 onclick="navegarPara('home')">🍳 CookMap</h1>
+      <nav class="nav-principal">
+        <button class="btn-nav ativo" id="nav-home" onclick="navegarPara('home')">🏠 Início</button>
+        <button class="btn-nav" id="nav-mapa" onclick="navegarPara('mapa')">🕸️ Mapa</button>
+        <button class="btn-nav" id="nav-apostila" onclick="navegarPara('apostila')">📖 Apostila</button>
+      </nav>
     </div>
-
-    <div class="controles-meio">
-      <select class="select-capitulo" id="filtro-capitulo" onchange="aplicarFiltroCapitulo(this.value)">
-        <option value="TODOS">Todos os capítulos</option>
-      </select>
-
-      <button class="btn-topo" id="btn-toggle-indice" onclick="alternarIndiceLateral()">☰ Índice</button>
-      <button class="btn-topo" id="btn-toggle-ing" onclick="alternarIngredientesNoMapa()">Ocultar ingredientes</button>
-      <button class="btn-topo" id="btn-reorganizar" onclick="reorganizarMapa()">🔄 Reorganizar mapa</button>
-
+    <div class="controles-direita">
       <div class="busca-wrapper">
         <input
           type="text"
           class="busca-global"
           id="input-busca-global"
-          placeholder="🔍 Buscar termo..."
+          placeholder="🔍 Buscar preparo, técnica ou ingrediente..."
           oninput="buscarGlobal(this.value)"
           onfocus="buscarGlobal(this.value)"
         />
         <div class="busca-resultados" id="box-busca-resultados"></div>
       </div>
     </div>
-
-    <nav class="legenda" id="menu-categorias"></nav>
   </header>
 
   <div class="workspace">
-    <aside id="indice-lateral"></aside>
-    <div id="mapa"></div>
-    <div id="apostila-view"></div>
-    <aside id="gaveta"></aside>
+    <section id="view-home"></section>
+
+    <section id="view-mapa">
+      <div class="barra-mapa">
+        <div class="barra-mapa-esq">
+          <select class="select-capitulo" id="filtro-capitulo" onchange="aplicarFiltroCapitulo(this.value)">
+            <option value="TODOS">Todos os capítulos</option>
+          </select>
+          <button class="btn-topo" id="btn-toggle-ing" onclick="alternarIngredientesNoMapa()">Mostrar ingredientes</button>
+          <button class="btn-topo" onclick="reorganizarMapa()">🔄 Reorganizar</button>
+          <span style="font-size:0.78rem; color:#a1a1aa">💡 Clique em qualquer bloco para abrir a ficha técnica</span>
+        </div>
+        <div class="barra-mapa-dir legenda-compacta" id="legenda-mapa"></div>
+      </div>
+      <div id="mapa-canvas"></div>
+    </section>
+
+    <section id="view-apostila">
+      <aside class="sumario-apostila" id="sumario-apostila"></aside>
+      <div class="folha-apostila-scroll">
+        <div class="folha-papel" id="folha-papel"></div>
+      </div>
+    </section>
+
+    <section id="view-ficha"></section>
   </div>
 
   <script>
@@ -460,30 +582,29 @@
     let todosItens = [];
     let todasLigacoes = [];
     let network = null;
-    let modoAtual = "mapa";
+    let visaoAtual = "home";
     let capituloSelecionado = "TODOS";
     let focoAtualId = null;
-    let mostrarIngredientesNoMapa = true;
-    let indiceAberto = false;
-    let itemSelecionadoNoIndice = null;
+    let mostrarIngredientesNoMapa = false;
+    let origemAntesDaFicha = "home";
 
     async function iniciar() {
       const resp = await fetch("./dados.json");
       const dados = await resp.json();
       todosItens = dados.itens || [];
       todasLigacoes = dados.ligacoes || [];
-      montarMenuTopo();
+      montarLegendaMapa();
       atualizarSeletorCapitulos();
-      renderizarVisaoAtual(null);
+      navegarPara("home");
     }
 
-    function montarMenuTopo() {
-      const nav = document.getElementById("menu-categorias");
-      nav.innerHTML = Object.entries(configTipos).map(([tipo, info]) => `
-        <button class="tag-btn" data-tipo="${tipo}" onclick="abrirListaCategoria('${tipo}')">
+    function montarLegendaMapa() {
+      const el = document.getElementById("legenda-mapa");
+      el.innerHTML = Object.entries(configTipos).map(([_, info]) => `
+        <span class="legenda-item">
           <span class="bolinha" style="background:${info.cor}"></span>
           ${info.label}
-        </button>
+        </span>
       `).join("");
     }
 
@@ -494,131 +615,109 @@
         caps.map(c => `<option value="${c}" ${c === capituloSelecionado ? "selected" : ""}>${c}</option>`).join("");
     }
 
-    function aplicarFiltroCapitulo(cap) {
-      capituloSelecionado = cap;
-      focoAtualId = null;
-      itemSelecionadoNoIndice = null;
-      if (cap !== "TODOS" && modoAtual === "mapa") {
-        indiceAberto = true;
-      }
-      atualizarIndiceLateral();
-      renderizarVisaoAtual(null);
+    function navegarPara(visao, opcoes = {}) {
+      visaoAtual = visao;
+      document.getElementById("nav-home").classList.toggle("ativo", visao === "home");
+      document.getElementById("nav-mapa").classList.toggle("ativo", visao === "mapa");
+      document.getElementById("nav-apostila").classList.toggle("ativo", visao === "apostila");
+
+      document.getElementById("view-home").style.display = visao === "home" ? "block" : "none";
+      document.getElementById("view-mapa").style.display = visao === "mapa" ? "flex" : "none";
+      document.getElementById("view-apostila").style.display = visao === "apostila" ? "flex" : "none";
+      document.getElementById("view-ficha").style.display = visao === "ficha" ? "block" : "none";
+
+      if (visao === "home") renderizarHome();
+      else if (visao === "mapa") renderizarMapa(opcoes.focoId ?? focoAtualId);
+      else if (visao === "apostila") renderizarApostila(opcoes.ancoraId || null);
+      else if (visao === "ficha" && opcoes.itemId) renderizarPaginaFicha(opcoes.itemId);
     }
 
-    function alternarIndiceLateral() {
-      indiceAberto = !indiceAberto;
-      atualizarIndiceLateral();
-    }
+    function renderizarHome() {
+      const container = document.getElementById("view-home");
+      const caps = [...new Set(todosItens.map(i => i.capitulo || "Geral"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
-    function atualizarIndiceLateral() {
-      const painel = document.getElementById("indice-lateral");
-      const btn = document.getElementById("btn-toggle-indice");
-      const exibir = indiceAberto && modoAtual === "mapa";
+      const qtdBases = todosItens.filter(i => i.tipo === "preparo_base").length;
+      const qtdReceitas = todosItens.filter(i => i.tipo === "receita").length;
+      const qtdTecnicas = todosItens.filter(i => i.tipo === "tecnica").length;
+      const qtdIng = todosItens.filter(i => i.tipo === "ingrediente").length;
 
-      painel.classList.toggle("aberto", exibir);
-      btn.classList.toggle("ativo", exibir);
+      const cardsCaps = caps.map(cap => {
+        const itensCap = todosItens.filter(i => (i.capitulo || "Geral") === cap);
+        const exemplos = itensCap
+          .filter(i => i.tipo === "preparo_base" || i.tipo === "receita")
+          .slice(0, 4)
+          .map(i => i.nome)
+          .join(" • ");
 
-      if (!exibir) return;
+        return `
+          <div class="cap-card-home">
+            <div>
+              <h4>${cap}</h4>
+              <p style="margin-top:6px">${exemplos || `${itensCap.length} itens registrados`}</p>
+            </div>
+            <div class="cap-card-botoes">
+              <button class="btn-topo" style="flex:1" onclick="abrirCapituloNaApostila('${cap}')">📖 Ler na Apostila</button>
+              <button class="btn-topo" style="flex:1" onclick="abrirCapituloNoMapa('${cap}')">🕸️ Ver no Mapa</button>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-      const itensDoEscopo = capituloSelecionado === "TODOS"
-        ? todosItens
-        : todosItens.filter(i => (i.capitulo || "Geral") === capituloSelecionado);
+      container.innerHTML = `
+        <div class="home-container">
+          <div class="hero-capa">
+            <div>
+              <span class="hero-tag">Caderno Vivo de Gastronomia</span>
+              <h2>Do mirepoix ao molho mãe, tudo conectado.</h2>
+              <p>Atlas visual e apostila técnica para consultar proporções, entender a árvore de derivações clássicas e revisar fichas de bancada.</p>
+              <div class="hero-acoes">
+                <button class="btn-hero-primario" onclick="navegarPara('apostila')">📖 Abrir Apostila</button>
+                <button class="btn-hero-secundario" onclick="navegarPara('mapa')">🕸️ Explorar Mapa Visual</button>
+              </div>
+            </div>
+            <div class="hero-ilustracao">
+              <div class="hero-emojis">🧅🥕🌿<br>🍲🥄🔥</div>
+              <small><strong>50% cebola • 25% cenoura • 25% salsão</strong><br>Clique em qualquer preparo no mapa para abrir a ficha completa.</small>
+            </div>
+          </div>
 
-      const principais = itensDoEscopo
-        .filter(i => i.tipo !== "ingrediente")
-        .sort((a, b) => {
-          const ordemTipo = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, cozinha: 5 };
-          return (ordemTipo[a.tipo] || 9) - (ordemTipo[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
-        });
+          <div class="stats-grid">
+            <div class="stat-box" onclick="navegarPara('apostila')">
+              <div class="stat-num">${caps.length}</div>
+              <div class="stat-label">Capítulos estruturados</div>
+            </div>
+            <div class="stat-box" onclick="navegarPara('apostila')">
+              <div class="stat-num">${qtdBases + qtdReceitas}</div>
+              <div class="stat-label">Preparos Base & Receitas</div>
+            </div>
+            <div class="stat-box" onclick="navegarPara('mapa')">
+              <div class="stat-num">${qtdTecnicas}</div>
+              <div class="stat-label">Técnicas de cozinha</div>
+            </div>
+            <div class="stat-box" onclick="navegarPara('mapa')">
+              <div class="stat-num">${qtdIng}</div>
+              <div class="stat-label">Ingredientes catalogados</div>
+            </div>
+          </div>
 
-      const tituloCap = capituloSelecionado === "TODOS" ? "Índice Geral" : capituloSelecionado;
-
-      painel.innerHTML = `
-        <div class="indice-topo">
-          <h2>${tituloCap}</h2>
-          <button class="btn-fechar" onclick="alternarIndiceLateral()" title="Recolher índice">✕</button>
+          <div class="home-capitulos">
+            <h3>Sumário dos Capítulos</h3>
+            <div class="caps-lista-home">${cardsCaps}</div>
+          </div>
         </div>
-        <div class="indice-subtitulo">Itens principais (${principais.length})</div>
-        <ul class="indice-lista">
-          ${principais.map(item => {
-            const info = configTipos[item.tipo];
-            const ativo = item.id === itemSelecionadoNoIndice ? "selecionado" : "";
-            return `
-              <li class="indice-item ${ativo}" onclick="selecionarNoIndice('${item.id}')">
-                <div class="indice-item-esq">
-                  <span class="bolinha" style="background:${info.cor}; flex-shrink:0"></span>
-                  <span class="indice-item-nome" title="${item.nome}">${item.nome}</span>
-                </div>
-                <span style="color:#71717a; font-size:0.75rem">→</span>
-              </li>
-            `;
-          }).join("") || `<li style="color:#71717a; font-size:0.82rem">Nenhum preparo neste capítulo.</li>`}
-        </ul>
       `;
     }
 
-    function selecionarNoIndice(itemId) {
-      itemSelecionadoNoIndice = itemId;
-      atualizarIndiceLateral();
-      abrirDetalheItem(itemId);
-
-      if (network) {
-        try {
-          network.selectNodes([itemId]);
-          network.focus(itemId, {
-            scale: 1.05,
-            animation: { duration: 350, easingFunction: "easeInOutQuad" }
-          });
-        } catch (e) {
-          renderizarMapa(itemId);
-        }
-      }
-    }
-
-    function alternarIngredientesNoMapa() {
-      mostrarIngredientesNoMapa = !mostrarIngredientesNoMapa;
-      const btn = document.getElementById("btn-toggle-ing");
-      btn.textContent = mostrarIngredientesNoMapa ? "Ocultar ingredientes" : "Mostrar ingredientes";
-      btn.classList.toggle("ativo", !mostrarIngredientesNoMapa);
-      if (modoAtual === "mapa") renderizarMapa(focoAtualId);
-    }
-
-    function reorganizarMapa() {
-      if (modoAtual !== "mapa") {
-        alternarModo("mapa");
-        return;
-      }
-      renderizarMapa(focoAtualId);
-    }
-
-    function alternarModo(modo) {
-      modoAtual = modo;
-      document.getElementById("btn-modo-mapa").classList.toggle("ativo", modo === "mapa");
-      document.getElementById("btn-modo-apostila").classList.toggle("ativo", modo === "apostila");
-      document.getElementById("btn-toggle-indice").style.display = modo === "mapa" ? "inline-block" : "none";
-      document.getElementById("btn-toggle-ing").style.display = modo === "mapa" ? "inline-block" : "none";
-      document.getElementById("btn-reorganizar").style.display = modo === "mapa" ? "inline-block" : "none";
-      document.getElementById("mapa").style.display = modo === "mapa" ? "block" : "none";
-      document.getElementById("apostila-view").style.display = modo === "apostila" ? "block" : "none";
-      atualizarIndiceLateral();
-      renderizarVisaoAtual(focoAtualId);
-    }
-
-    function resetarParaMapaGeral() {
-      capituloSelecionado = "TODOS";
+    function abrirCapituloNoMapa(cap) {
+      capituloSelecionado = cap;
       focoAtualId = null;
-      itemSelecionadoNoIndice = null;
-      indiceAberto = false;
-      document.getElementById("filtro-capitulo").value = "TODOS";
-      alternarModo("mapa");
+      document.getElementById("filtro-capitulo").value = cap;
+      navegarPara("mapa", { focoId: null });
     }
 
-    function renderizarVisaoAtual(focoItemId) {
-      if (modoAtual === "mapa") {
-        renderizarMapa(focoItemId);
-      } else {
-        renderizarApostila();
-      }
+    function abrirCapituloNaApostila(cap) {
+      const slugCap = "cap-" + cap.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      navegarPara("apostila", { ancoraId: slugCap });
     }
 
     function buscarGlobal(termo) {
@@ -652,10 +751,7 @@
     function selecionarResultadoBusca(itemId) {
       document.getElementById("box-busca-resultados").classList.remove("visivel");
       document.getElementById("input-busca-global").value = "";
-      abrirDetalheItem(itemId);
-      if (modoAtual === "mapa") {
-        renderizarMapa(itemId);
-      }
+      abrirFichaItem(itemId);
     }
 
     document.addEventListener("click", (e) => {
@@ -664,14 +760,12 @@
       }
     });
 
-    function renderizarApostila() {
-      const container = document.getElementById("apostila-view");
-      const itensFiltrados = capituloSelecionado === "TODOS"
-        ? todosItens
-        : todosItens.filter(i => (i.capitulo || "Geral") === capituloSelecionado);
+    function renderizarApostila(ancoraId = null) {
+      const sumarioEl = document.getElementById("sumario-apostila");
+      const papelEl = document.getElementById("folha-papel");
 
       const porCapitulo = {};
-      itensFiltrados.forEach(item => {
+      todosItens.forEach(item => {
         const cap = item.capitulo || "Geral";
         if (!porCapitulo[cap]) porCapitulo[cap] = [];
         porCapitulo[cap].push(item);
@@ -679,133 +773,25 @@
 
       const capsOrdenados = Object.keys(porCapitulo).sort((a, b) => a.localeCompare(b, "pt-BR"));
 
-      container.innerHTML = capsOrdenados.map(cap => {
-        const lista = porCapitulo[cap].sort((a, b) => {
-          const ordemTipo = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, ingrediente: 5, cozinha: 6 };
-          return (ordemTipo[a.tipo] || 9) - (ordemTipo[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
-        });
-
-        const cards = lista.map(item => {
-          const info = configTipos[item.tipo];
-          const comps = todasLigacoes
-            .filter(l => l.de === item.id)
-            .map(l => todosItens.find(i => i.id === l.para)?.nome)
-            .filter(Boolean);
-
-          return `
-            <div class="card-estudo" onclick="abrirDetalheItem('${item.id}')">
-              <div class="card-topo">
-                <h3>${item.nome}</h3>
-                <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
-              </div>
-              <p class="card-desc">${item.descricao || "<span style='color:#71717a'>Sem anotação registrada.</span>"}</p>
-              ${comps.length ? `
-                <div class="card-tags-comp">
-                  ${comps.map(c => `<span class="mini-chip">${c}</span>`).join("")}
-                </div>
-              ` : ""}
-            </div>
-          `;
-        }).join("");
+      sumarioEl.innerHTML = `<h2>Índice da Apostila</h2>` + capsOrdenados.map(cap => {
+        const slugCap = "cap-" + cap.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const lista = porCapitulo[cap]
+          .filter(i => i.tipo !== "ingrediente")
+          .sort((a, b) => {
+            const ordem = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, cozinha: 5 };
+            return (ordem[a.tipo] || 9) - (ordem[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
+          });
 
         return `
-          <section class="cap-secao">
-            <div class="cap-titulo">
-              <h2>${cap}</h2>
-              <button class="btn-topo" onclick="verCapituloNoMapa('${cap}')">🎯 Ver este capítulo no mapa</button>
+          <div class="sumario-cap">
+            <div class="sumario-cap-titulo" onclick="rolarParaAncora('${slugCap}')">
+              <span>${cap}</span>
             </div>
-            <div class="cards-grid">${cards}</div>
-          </section>
-        `;
-      }).join("");
-    }
-
-    function verCapituloNoMapa(cap) {
-      capituloSelecionado = cap;
-      focoAtualId = null;
-      document.getElementById("filtro-capitulo").value = cap;
-      indiceAberto = true;
-      alternarModo("mapa");
-    }
-
-    function marcarCategoriaAtiva(tipoAtivo) {
-      document.querySelectorAll(".tag-btn").forEach(btn => {
-        btn.classList.toggle("ativo", btn.dataset.tipo === tipoAtivo);
-      });
-    }
-
-    function abrirListaCategoria(tipo, filtroTexto = "") {
-      marcarCategoriaAtiva(tipo);
-      const gaveta = document.getElementById("gaveta");
-      gaveta.classList.add("aberta");
-
-      const info = configTipos[tipo];
-      const filtrados = todosItens
-        .filter(i => i.tipo === tipo && i.nome.toLowerCase().includes(filtroTexto.toLowerCase()))
-        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-
-      gaveta.innerHTML = `
-        <div class="gaveta-topo">
-          <h2>${info.plural} (${filtrados.length})</h2>
-          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
-        </div>
-        <input
-          class="busca-input"
-          type="text"
-          placeholder="Filtrar ${info.plural.toLowerCase()}..."
-          value="${filtroTexto}"
-          oninput="abrirListaCategoria('${tipo}', this.value)"
-        />
-        <ul class="lista-az">
-          ${filtrados.map(item => `
-            <li onclick="abrirDetalheItem('${item.id}')">
-              <span>${item.nome}</span>
-              <span style="color:#71717a; font-size:0.75rem">${item.capitulo || ""} →</span>
-            </li>
-          `).join("") || `<li style="color:#71717a; cursor:default">Nenhum item encontrado.</li>`}
-        </ul>
-      `;
-    }
-
-    function abrirDetalheItem(itemId) {
-      const item = todosItens.find(i => i.id === itemId);
-      if (!item) return;
-
-      itemSelecionadoNoIndice = itemId;
-      atualizarIndiceLateral();
-      marcarCategoriaAtiva(item.tipo);
-      const info = configTipos[item.tipo];
-      const gaveta = document.getElementById("gaveta");
-      gaveta.classList.add("aberta");
-
-      const conexoes = todasLigacoes
-        .filter(l => l.de === item.id || l.para === item.id)
-        .map(l => {
-          const outroId = l.de === item.id ? l.para : l.de;
-          const outroItem = todosItens.find(i => i.id === outroId);
-          return {
-            outro: outroItem,
-            rotulo: rotulosCurtosSeta[l.relacao] || l.relacao
-          };
-        })
-        .filter(c => c.outro);
-
-      const porTipo = {};
-      conexoes.forEach(c => {
-        if (!porTipo[c.outro.tipo]) porTipo[c.outro.tipo] = [];
-        porTipo[c.outro.tipo].push(c);
-      });
-
-      const blocosConexoes = Object.entries(porTipo).map(([tipoVizinho, lista]) => {
-        const infoVizinho = configTipos[tipoVizinho];
-        return `
-          <div class="grupo-relacao">
-            <h3>${infoVizinho.plural}</h3>
-            <ul class="lista-az">
-              ${lista.map(c => `
-                <li onclick="abrirDetalheItem('${c.outro.id}')">
-                  <span style="flex:1">${c.outro.nome}</span>
-                  <span style="font-size:0.74rem; color:#a1a1aa">${c.rotulo}</span>
+            <ul class="sumario-sublista">
+              ${lista.map(item => `
+                <li onclick="rolarParaAncora('verbete-${item.id}')">
+                  <span class="bolinha" style="background:${configTipos[item.tipo].cor}"></span>
+                  <span>${item.nome}</span>
                 </li>
               `).join("")}
             </ul>
@@ -813,34 +799,207 @@
         `;
       }).join("");
 
-      gaveta.innerHTML = `
-        <button class="btn-voltar" onclick="abrirListaCategoria('${item.tipo}')">← Voltar para ${info.plural}</button>
-        <div class="gaveta-topo">
-          <h2>${item.nome}</h2>
-          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
-          <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
-          <span class="mini-chip">${item.capitulo || "Geral"}</span>
-        </div>
-        ${item.descricao ? `<p class="descricao-item">${item.descricao}</p>` : ""}
-        <button class="btn-focar" onclick="alternarModo('mapa'); renderizarMapa('${item.id}');">🎯 Ver focado no mapa</button>
-        ${focoAtualId ? `<button class="btn-topo" style="width:100%" onclick="sairDoFoco()">↩️ Voltar para visão completa</button>` : ""}
-        ${blocosConexoes || `<p style="color:#71717a; font-size:0.85rem">Sem conexões registradas.</p>`}
-      `;
-    }
+      papelEl.innerHTML = capsOrdenados.map(cap => {
+        const slugCap = "cap-" + cap.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const lista = porCapitulo[cap].sort((a, b) => {
+          const ordem = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, ingrediente: 5, cozinha: 6 };
+          return (ordem[a.tipo] || 9) - (ordem[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
+        });
 
-    function sairDoFoco() {
-      focoAtualId = null;
-      renderizarMapa(null);
-      if (itemSelecionadoNoIndice) {
-        abrirDetalheItem(itemSelecionadoNoIndice);
+        const verbetesHtml = lista.map(item => {
+          const info = configTipos[item.tipo];
+          const comps = todasLigacoes
+            .filter(l => l.de === item.id)
+            .map(l => todosItens.find(i => i.id === l.para)?.nome)
+            .filter(Boolean);
+
+          const temTabela = item.ingredientes_tabela && item.ingredientes_tabela.length > 0;
+
+          return `
+            <article class="apostila-verbete" id="verbete-${item.id}">
+              <div class="verbete-topo">
+                <div class="verbete-titulo-grupo">
+                  <h3 onclick="abrirFichaItem('${item.id}')">${item.nome}</h3>
+                  <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+                </div>
+                <div class="verbete-acoes">
+                  <button class="btn-topo" onclick="abrirFichaItem('${item.id}')">📄 Ficha</button>
+                  <button class="btn-topo" onclick="verFocadoNoMapa('${item.id}')">🕸️ Mapa</button>
+                </div>
+              </div>
+              ${item.descricao ? `<p class="verbete-texto">${item.descricao}</p>` : ""}
+              ${temTabela ? `
+                <table class="tabela-mini-apostila">
+                  <thead><tr><th>Ingrediente / Base</th><th>Quantidade / Proporção</th></tr></thead>
+                  <tbody>
+                    ${item.ingredientes_tabela.map(row => `<tr><td>${row.nome}</td><td>${row.quantidade}</td></tr>`).join("")}
+                  </tbody>
+                </table>
+              ` : ""}
+              ${comps.length ? `
+                <div class="verbete-meta-linha">
+                  <span><strong>Composição:</strong> ${comps.join(", ")}</span>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section class="apostila-capitulo" id="${slugCap}">
+            <div class="apostila-cap-header">
+              <h2>${cap}</h2>
+              <button class="btn-topo" onclick="abrirCapituloNoMapa('${cap}')">🕸️ Ver capítulo no mapa</button>
+            </div>
+            ${verbetesHtml}
+          </section>
+        `;
+      }).join("");
+
+      if (ancoraId) {
+        setTimeout(() => rolarParaAncora(ancoraId), 40);
       }
     }
 
-    function fecharGaveta() {
-      document.getElementById("gaveta").classList.remove("aberta");
-      marcarCategoriaAtiva(null);
+    function rolarParaAncora(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function abrirFichaItem(itemId) {
+      if (visaoAtual !== "ficha") {
+        origemAntesDaFicha = visaoAtual;
+      }
+      navegarPara("ficha", { itemId });
+    }
+
+    function verFocadoNoMapa(itemId) {
+      capituloSelecionado = "TODOS";
+      document.getElementById("filtro-capitulo").value = "TODOS";
+      mostrarIngredientesNoMapa = true;
+      document.getElementById("btn-toggle-ing").textContent = "Ocultar ingredientes";
+      focoAtualId = itemId;
+      navegarPara("mapa", { focoId: itemId });
+    }
+
+    function renderizarPaginaFicha(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      if (!item) return;
+
+      const info = configTipos[item.tipo];
+      const container = document.getElementById("view-ficha");
+
+      const conexoes = todasLigacoes
+        .filter(l => l.de === item.id || l.para === item.id)
+        .map(l => {
+          const outroId = l.de === item.id ? l.para : l.de;
+          const outro = todosItens.find(i => i.id === outroId);
+          return {
+            outro,
+            rotulo: rotulosCurtosSeta[l.relacao] || l.relacao
+          };
+        })
+        .filter(c => c.outro);
+
+      const componentesLigados = todasLigacoes
+        .filter(l => l.de === item.id && l.relacao === "feito_com")
+        .map(l => todosItens.find(i => i.id === l.para))
+        .filter(Boolean);
+
+      const linhasTabela = (item.ingredientes_tabela && item.ingredientes_tabela.length > 0)
+        ? item.ingredientes_tabela
+        : componentesLigados.map(c => ({ nome: c.nome, quantidade: c.descricao || "—" }));
+
+      const labelVoltar = origemAntesDaFicha === "mapa"
+        ? "← Voltar para o Mapa"
+        : origemAntesDaFicha === "apostila"
+          ? "← Voltar para a Apostila"
+          : "← Voltar para o Início";
+
+      container.innerHTML = `
+        <div class="ficha-container">
+          <div class="ficha-nav-topo">
+            <button class="btn-topo" onclick="navegarPara('${origemAntesDaFicha}')">${labelVoltar}</button>
+            <button class="btn-topo" onclick="verFocadoNoMapa('${item.id}')">🕸️ Ver árvore no mapa</button>
+          </div>
+
+          <div class="ficha-cabecalho">
+            <div class="ficha-badges">
+              <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+              <span class="mini-chip">📚 ${item.capitulo || "Geral"}</span>
+              ${item.rendimento ? `<span class="mini-chip">⚖️ Rendimento: ${item.rendimento}</span>` : ""}
+              ${item.tempo ? `<span class="mini-chip">⏱️ Tempo: ${item.tempo}</span>` : ""}
+            </div>
+            <h2>${item.nome}</h2>
+          </div>
+
+          ${item.descricao ? `<p class="ficha-resumo">${item.descricao}</p>` : ""}
+
+          ${linhasTabela.length > 0 ? `
+            <div class="ficha-secao">
+              <h3>Ingredientes & Proporções</h3>
+              <table class="tabela-ficha">
+                <thead>
+                  <tr>
+                    <th style="width:45%">Ingrediente / Base</th>
+                    <th>Quantidade / Observação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${linhasTabela.map(l => `
+                    <tr>
+                      <td><strong>${l.nome}</strong></td>
+                      <td>${l.quantidade || "—"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+
+          ${item.preparo && item.preparo.length > 0 ? `
+            <div class="ficha-secao">
+              <h3>Modo de Preparo</h3>
+              <ol class="lista-passos">
+                ${item.preparo.map(passo => `<li>${passo}</li>`).join("")}
+              </ol>
+            </div>
+          ` : ""}
+
+          <div class="ficha-secao">
+            <h3>Conexões no CookMap</h3>
+            ${conexoes.length > 0 ? `
+              <div class="conexoes-chips">
+                ${conexoes.map(c => `
+                  <div class="chip-conexao" onclick="abrirFichaItem('${c.outro.id}')">
+                    <span class="bolinha" style="background:${configTipos[c.outro.tipo].cor}"></span>
+                    <span>${c.outro.nome}</span>
+                    <span style="color:#a1a1aa; font-size:0.75rem">(${c.rotulo})</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<p style="color:#71717a; font-size:0.86rem">Nenhuma conexão registrada ainda.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function aplicarFiltroCapitulo(cap) {
+      capituloSelecionado = cap;
+      focoAtualId = null;
+      renderizarMapa(null);
+    }
+
+    function alternarIngredientesNoMapa() {
+      mostrarIngredientesNoMapa = !mostrarIngredientesNoMapa;
+      const btn = document.getElementById("btn-toggle-ing");
+      btn.textContent = mostrarIngredientesNoMapa ? "Ocultar ingredientes" : "Mostrar ingredientes";
+      btn.classList.toggle("ativo", !mostrarIngredientesNoMapa);
+      renderizarMapa(focoAtualId);
+    }
+
+    function reorganizarMapa() {
+      renderizarMapa(focoAtualId);
     }
 
     function calcularNivelHierarquico(item, focoItemId) {
@@ -909,20 +1068,13 @@
             color: {
               background: corBase,
               border: item.id === focoAtualId ? "#facc15" : "#ffffff",
-              highlight: {
-                background: corBase,
-                border: "#facc15"
-              },
-              hover: {
-                background: corBase,
-                border: "#fde047"
-              }
+              highlight: { background: corBase, border: "#facc15" },
+              hover: { background: corBase, border: "#fde047" }
             },
-            font: { color: "#ffffff", size: 14, bold: true },
+            font: { color: "#ffffff", size: 15, bold: true },
             shape: "box",
-            margin: 10,
-            borderWidth: item.id === focoAtualId ? 3.5 : 1.5,
-            borderWidthSelected: 3.5
+            margin: 12,
+            borderWidth: item.id === focoAtualId ? 3.5 : 1.5
           };
         })
       );
@@ -933,7 +1085,6 @@
           const from = inverteFluxo ? lig.para : lig.de;
           const to = inverteFluxo ? lig.de : lig.para;
           const rotulo = lig.relacao === "e_um" ? "inclui" : (rotulosCurtosSeta[lig.relacao] || lig.relacao);
-
           const esconderNoGeral = !focoAtualId && lig.relacao === "feito_com";
 
           return {
@@ -949,22 +1100,21 @@
             },
             font: {
               color: "#a1a1aa",
-              size: 11,
+              size: 12,
               strokeWidth: 3,
               strokeColor: "#18181b"
             },
             color: {
-              color: esconderNoGeral ? "rgba(63, 63, 70, 0.08)" : "#52525b",
+              color: esconderNoGeral ? "rgba(63, 63, 70, 0.1)" : "#52525b",
               highlight: "#facc15",
               hover: "#a1a1aa"
             },
-            width: focoAtualId ? 2 : 1.5,
-            selectionWidth: 2.5
+            width: focoAtualId ? 2 : 1.5
           };
         })
       );
 
-      const container = document.getElementById("mapa");
+      const container = document.getElementById("mapa-canvas");
       network = new vis.Network(container, { nodes, edges }, {
         layout: {
           hierarchical: {
@@ -990,9 +1140,17 @@
 
       network.setOptions({ layout: { hierarchical: false } });
 
+      setTimeout(() => {
+        if (!network) return;
+        const escalaAtual = network.getScale();
+        if (escalaAtual < 0.72) {
+          network.moveTo({ scale: 0.78 });
+        }
+      }, 50);
+
       network.on("click", params => {
         if (params.nodes.length > 0) {
-          abrirDetalheItem(params.nodes[0]);
+          abrirFichaItem(params.nodes[0]);
         }
       });
     }
