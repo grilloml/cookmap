@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CookMap — Mapa Mental Gastronômico</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -16,35 +18,39 @@
       overflow: hidden;
     }
     header {
-      height: 58px;
-      padding: 0 20px;
+      min-height: 60px;
+      padding: 8px 20px;
       background-color: #27272a;
       border-bottom: 1px solid #3f3f46;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 30;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     header h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       cursor: pointer;
     }
-    .btn-geral {
+    .btn-topo {
       background: #3f3f46;
       color: #f4f4f5;
       border: 1px solid #52525b;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       font-size: 0.8rem;
       cursor: pointer;
     }
-    .btn-geral:hover { background: #52525b; }
+    .btn-topo:hover, .btn-topo.ativo { background: #52525b; border-color: #a1a1aa; }
     .btn-novo {
       background: #10b981;
       color: #064e3b;
@@ -56,46 +62,257 @@
       cursor: pointer;
     }
     .btn-novo:hover { background: #34d399; }
+
+    .controles-meio {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-capitulo {
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid #52525b;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .busca-wrapper {
+      position: relative;
+      width: 230px;
+    }
+    .busca-global {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #52525b;
+      background: #18181b;
+      color: #f4f4f5;
+      font-size: 0.82rem;
+    }
+    .busca-resultados {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: #27272a;
+      border: 1px solid #52525b;
+      border-radius: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      z-index: 50;
+    }
+    .busca-resultados.visivel { display: block; }
+    .busca-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #3f3f46;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      gap: 6px;
+    }
+    .busca-item:last-child { border-bottom: none; }
+    .busca-item:hover { background: #3f3f46; }
+
     .legenda {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
     }
     .tag-btn {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: transparent;
       color: #e4e4e7;
       border: 1px solid transparent;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
     .tag-btn:hover, .tag-btn.ativo {
       background: #3f3f46;
       border-color: #52525b;
     }
     .bolinha {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       display: inline-block;
     }
+
     .workspace {
       display: flex;
       width: 100vw;
-      height: calc(100vh - 58px);
+      height: calc(100vh - 60px);
       position: relative;
     }
+
+    #indice-lateral {
+      width: 265px;
+      max-width: 80vw;
+      background: #202024;
+      border-right: 1px solid #3f3f46;
+      padding: 16px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 20;
+    }
+    #indice-lateral.aberto { display: flex; }
+    .indice-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3f3f46;
+      padding-bottom: 8px;
+    }
+    .indice-topo h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #f4f4f5;
+    }
+    .indice-subtitulo {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+      margin: 4px 0 6px 0;
+    }
+    .indice-lista {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .indice-item {
+      padding: 8px 10px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .indice-item:hover {
+      border-color: #71717a;
+      background: #27272a;
+    }
+    .indice-item.selecionado {
+      border-color: #facc15;
+      background: #27272a;
+      font-weight: 600;
+    }
+    .indice-item-esq {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .indice-item-nome {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     #mapa {
       flex: 1;
       height: 100%;
     }
+    #apostila-view {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      padding: 28px 36px;
+      display: none;
+    }
+    .cap-secao {
+      max-width: 1050px;
+      margin: 0 auto 36px auto;
+    }
+    .cap-titulo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #3f3f46;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .cap-titulo h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #f4f4f5;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card-estudo {
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .card-estudo:hover {
+      border-color: #71717a;
+      transform: translateY(-2px);
+    }
+    .card-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-topo h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: #d4d4d8;
+    }
+    .card-tags-comp {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .mini-chip {
+      font-size: 0.72rem;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      color: #a1a1aa;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
     #gaveta {
-      width: 370px;
+      width: 380px;
+      max-width: 92vw;
       background: #27272a;
       border-left: 1px solid #3f3f46;
       padding: 20px;
@@ -103,12 +320,14 @@
       display: none;
       flex-direction: column;
       gap: 14px;
+      z-index: 25;
     }
     #gaveta.aberta { display: flex; }
     .gaveta-topo {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .gaveta-topo h2 {
       margin: 0;
@@ -122,7 +341,17 @@
       cursor: pointer;
     }
     .btn-fechar:hover { color: #ffffff; }
-    .busca-input, .campo-form {
+    .btn-editar {
+      background: #3f3f46;
+      border: 1px solid #52525b;
+      color: #f4f4f5;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-editar:hover { background: #52525b; }
+    .busca-input, .form-select, .form-textarea {
       width: 100%;
       padding: 8px 10px;
       border-radius: 6px;
@@ -132,10 +361,19 @@
       font-size: 0.88rem;
       font-family: inherit;
     }
-    textarea.campo-form {
-      resize: vertical;
-      min-height: 60px;
+    .form-textarea { min-height: 95px; resize: vertical; }
+    .form-grupo { display: flex; flex-direction: column; gap: 5px; }
+    .form-grupo label { font-size: 0.8rem; color: #a1a1aa; }
+    .form-bloco {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .form-bloco h3 { margin: 0; font-size: 0.92rem; color: #e4e4e7; }
     .lista-az {
       list-style: none;
       padding: 0;
@@ -145,7 +383,7 @@
       gap: 6px;
     }
     .lista-az li {
-      padding: 9px 12px;
+      padding: 8px 11px;
       background: #18181b;
       border: 1px solid #3f3f46;
       border-radius: 8px;
@@ -153,43 +391,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       gap: 8px;
     }
-    .lista-az li:hover {
-      border-color: #71717a;
-      background: #202024;
-    }
-    .rel-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-del-rel {
-      background: transparent;
-      border: 1px solid #3f3f46;
-      color: #a1a1aa;
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-    .btn-del-rel:hover {
-      background: #7f1d1d;
-      border-color: #ef4444;
-      color: #fecaca;
-    }
+    .lista-az li:hover { border-color: #71717a; background: #202024; }
     .badge-tipo {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 3px 8px;
       border-radius: 999px;
       color: #ffffff;
       font-weight: 600;
-      align-self: flex-start;
+      white-space: nowrap;
     }
     .descricao-item {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.45;
       color: #d4d4d8;
       background: #18181b;
@@ -199,14 +415,14 @@
     }
     .btn-focar {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       background: #10b981;
       color: #064e3b;
       font-weight: 700;
       border: none;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .btn-focar:hover { background: #34d399; }
     .btn-secundario {
@@ -220,25 +436,28 @@
       cursor: pointer;
       font-size: 0.88rem;
     }
-    .btn-secundario:hover { background: #60a5fa; }
     .btn-perigo {
-      width: 100%;
-      padding: 9px;
-      background: transparent;
-      color: #f87171;
+      background: none;
       border: 1px solid #7f1d1d;
-      border-radius: 8px;
+      color: #fca5a5;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-perigo:hover { background: #7f1d1d; color: #ffffff; }
+    .btn-x-lig {
+      background: none;
+      border: none;
+      color: #71717a;
       cursor: pointer;
       font-size: 0.85rem;
-      margin-top: 8px;
+      padding: 2px 5px;
     }
-    .btn-perigo:hover {
-      background: #7f1d1d;
-      color: #ffffff;
-    }
+    .btn-x-lig:hover { color: #f87171; }
     .grupo-relacao h3 {
-      margin: 0 0 8px 0;
-      font-size: 0.78rem;
+      margin: 0 0 6px 0;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #a1a1aa;
@@ -248,177 +467,92 @@
       border: none;
       color: #60a5fa;
       padding: 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       text-align: left;
     }
-    .btn-voltar:hover { text-decoration: underline; }
-    .card-form {
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .card-form h3 {
-      margin: 0;
-      font-size: 0.92rem;
-      color: #f4f4f5;
-    }
-    .label-form {
-      font-size: 0.78rem;
-      color: #a1a1aa;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .preview-frase {
-      background: #27272a;
-      border-left: 3px solid #3b82f6;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      color: #e4e4e7;
-      border-radius: 4px;
-    }
-    .feedback-msg {
+    .msg-feedback {
       font-size: 0.82rem;
       padding: 8px 10px;
       border-radius: 6px;
       display: none;
     }
-    .feedback-msg.ok {
-      display: block;
-      background: #064e3b;
-      color: #a7f3d0;
-    }
-    .feedback-msg.erro {
-      display: block;
-      background: #7f1d1d;
-      color: #fecaca;
-    }
-    /* Toast de Desfazer */
-    #toast-desfazer {
+    .msg-feedback.ok { display: block; background: #064e3b; color: #a7f3d0; }
+    .msg-feedback.erro { display: block; background: #7f1d1d; color: #fecaca; }
+
+    #toast-undo {
       position: fixed;
       bottom: 20px;
-      left: 20px;
+      left: 50%;
+      transform: translateX(-50%);
       background: #27272a;
       border: 1px solid #52525b;
-      padding: 12px 16px;
+      padding: 10px 16px;
       border-radius: 10px;
       display: none;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      z-index: 60;
       font-size: 0.88rem;
     }
-    #toast-desfazer.visivel { display: flex; }
-    .btn-undo {
-      background: #facc15;
-      color: #18181b;
-      border: none;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.82rem;
-    }
-    .btn-undo:hover { background: #fde047; }
-    /* Modal de Confirmação de Exclusão */
-    #modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 20px;
-    }
-    #modal-overlay.visivel { display: flex; }
-    .modal-box {
-      background: #27272a;
-      border: 1px solid #52525b;
-      border-radius: 12px;
-      max-width: 440px;
-      width: 100%;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .modal-box h3 { margin: 0; font-size: 1.1rem; color: #f87171; }
-    .modal-box p { margin: 0; font-size: 0.9rem; line-height: 1.45; color: #d4d4d8; }
-    .modal-lista {
-      max-height: 160px;
-      overflow-y: auto;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 6px;
-      padding: 10px 14px;
-      margin: 0;
-      font-size: 0.84rem;
-      color: #e4e4e7;
-    }
-    .modal-botoes {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-    .btn-confirmar-del {
-      background: #ef4444;
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-confirmar-del:hover { background: #dc2626; }
+    #toast-undo.visivel { display: flex; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1 onclick="renderizarMapa(null)">🍳 CookMap</h1>
-      <button class="btn-geral" onclick="renderizarMapa(null)">Mapa completo</button>
-      <button class="btn-novo" onclick="abrirFormularioCadastro()">+ Novo</button>
+      <h1 onclick="resetarParaMapaGeral()">🍳 CookMap</h1>
+      <button class="btn-topo ativo" id="btn-modo-mapa" onclick="alternarModo('mapa')">Mapa</button>
+      <button class="btn-topo" id="btn-modo-apostila" onclick="alternarModo('apostila')">📖 Apostila</button>
+      <button class="btn-novo" onclick="abrirFormularioNovo()">+ Novo</button>
     </div>
+
+    <div class="controles-meio">
+      <select class="select-capitulo" id="filtro-capitulo" onchange="aplicarFiltroCapitulo(this.value)">
+        <option value="TODOS">Todos os capítulos</option>
+      </select>
+
+      <button class="btn-topo" id="btn-toggle-indice" onclick="alternarIndiceLateral()">☰ Índice</button>
+      <button class="btn-topo" id="btn-toggle-ing" onclick="alternarIngredientesNoMapa()">Ocultar ingredientes</button>
+      <button class="btn-topo" id="btn-reorganizar" onclick="reorganizarMapa()">🔄 Reorganizar mapa</button>
+
+      <div class="busca-wrapper">
+        <input
+          type="text"
+          class="busca-global"
+          id="input-busca-global"
+          placeholder="🔍 Buscar termo..."
+          oninput="buscarGlobal(this.value)"
+          onfocus="buscarGlobal(this.value)"
+        />
+        <div class="busca-resultados" id="box-busca-resultados"></div>
+      </div>
+    </div>
+
     <nav class="legenda" id="menu-categorias"></nav>
   </header>
 
   <div class="workspace">
+    <aside id="indice-lateral"></aside>
     <div id="mapa"></div>
+    <div id="apostila-view"></div>
     <aside id="gaveta"></aside>
   </div>
 
-  <div id="toast-desfazer">
+  <div id="toast-undo">
     <span id="toast-texto">Item removido.</span>
-    <button class="btn-undo" onclick="desfazerUltimaExclusao()">↩ Desfazer</button>
-    <button class="btn-fechar" onclick="esconderToast()">✕</button>
-  </div>
-
-  <div id="modal-overlay">
-    <div class="modal-box" id="modal-conteudo"></div>
+    <button class="btn-novo" onclick="desfazerExclusao()">Desfazer</button>
   </div>
 
   <script>
     const configTipos = {
-      ingrediente: { label: "Ingrediente", plural: "Ingredientes", cor: "#f59e0b" },
-      tecnica: { label: "Técnica", plural: "Técnicas", cor: "#3b82f6" },
-      preparo_base: { label: "Preparo Base", plural: "Preparos Base", cor: "#10b981" },
-      receita: { label: "Receita", plural: "Receitas", cor: "#ec4899" },
-      categoria: { label: "Categoria", plural: "Categorias", cor: "#8b5cf6" },
-      cozinha: { label: "Cozinha", plural: "Cozinhas", cor: "#ef4444" }
-    };
-
-    const rotulosRelacao = {
-      feito_com: "é feito com",
-      derivado_de: "é derivado de",
-      e_um: "é um(a)",
-      origem: "tem origem em"
+      ingrediente: { label: "Ingrediente", plural: "Ingredientes", cor: "#f59e0b", nivel: 5 },
+      tecnica: { label: "Técnica", plural: "Técnicas", cor: "#3b82f6", nivel: 4 },
+      preparo_base: { label: "Preparo Base", plural: "Preparos Base", cor: "#10b981", nivel: 1 },
+      receita: { label: "Receita", plural: "Receitas", cor: "#ec4899", nivel: 3 },
+      categoria: { label: "Categoria", plural: "Categorias", cor: "#8b5cf6", nivel: 0 },
+      cozinha: { label: "Cozinha", plural: "Cozinhas", cor: "#ef4444", nivel: 0 }
     };
 
     const rotulosCurtosSeta = {
@@ -431,21 +565,29 @@
     let todosItens = [];
     let todasLigacoes = [];
     let network = null;
-    let focoAtual = null;
+    let modoAtual = "mapa";
+    let capituloSelecionado = "TODOS";
+    let focoAtualId = null;
+    let mostrarIngredientesNoMapa = true;
+    let indiceAberto = false;
+    let itemSelecionadoNoIndice = null;
+    let backupUndo = null;
+    let timerToast = null;
 
-    async function recarregarDados() {
-      const [resItens, resLigacoes] = await Promise.all([
+    async function iniciar() {
+      await carregarDados();
+      montarMenuTopo();
+      atualizarSeletorCapitulos();
+      renderizarVisaoAtual(null);
+    }
+
+    async function carregarDados() {
+      const [resItens, resLig] = await Promise.all([
         fetch("/itens"),
         fetch("/ligacoes")
       ]);
       todosItens = await resItens.json();
-      todasLigacoes = await resLigacoes.json();
-    }
-
-    async function iniciar() {
-      await recarregarDados();
-      montarMenuTopo();
-      renderizarMapa(null);
+      todasLigacoes = await resLig.json();
     }
 
     function montarMenuTopo() {
@@ -458,180 +600,251 @@
       `).join("");
     }
 
+    function atualizarSeletorCapitulos() {
+      const select = document.getElementById("filtro-capitulo");
+      const caps = [...new Set(todosItens.map(i => i.capitulo || "Geral"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      select.innerHTML = `<option value="TODOS">Todos os capítulos (${todosItens.length})</option>` +
+        caps.map(c => `<option value="${c}" ${c === capituloSelecionado ? "selected" : ""}>${c}</option>`).join("");
+    }
+
+    function aplicarFiltroCapitulo(cap) {
+      capituloSelecionado = cap;
+      focoAtualId = null;
+      itemSelecionadoNoIndice = null;
+      if (cap !== "TODOS" && modoAtual === "mapa") {
+        indiceAberto = true;
+      }
+      atualizarIndiceLateral();
+      renderizarVisaoAtual(null);
+    }
+
+    function alternarIndiceLateral() {
+      indiceAberto = !indiceAberto;
+      atualizarIndiceLateral();
+    }
+
+    function atualizarIndiceLateral() {
+      const painel = document.getElementById("indice-lateral");
+      const btn = document.getElementById("btn-toggle-indice");
+      const exibir = indiceAberto && modoAtual === "mapa";
+
+      painel.classList.toggle("aberto", exibir);
+      btn.classList.toggle("ativo", exibir);
+
+      if (!exibir) return;
+
+      const itensDoEscopo = capituloSelecionado === "TODOS"
+        ? todosItens
+        : todosItens.filter(i => (i.capitulo || "Geral") === capituloSelecionado);
+
+      const principais = itensDoEscopo
+        .filter(i => i.tipo !== "ingrediente")
+        .sort((a, b) => {
+          const ordemTipo = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, cozinha: 5 };
+          return (ordemTipo[a.tipo] || 9) - (ordemTipo[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
+        });
+
+      const tituloCap = capituloSelecionado === "TODOS" ? "Índice Geral" : capituloSelecionado;
+
+      painel.innerHTML = `
+        <div class="indice-topo">
+          <h2>${tituloCap}</h2>
+          <button class="btn-fechar" onclick="alternarIndiceLateral()" title="Recolher índice">✕</button>
+        </div>
+        <div class="indice-subtitulo">Itens principais (${principais.length})</div>
+        <ul class="indice-lista">
+          ${principais.map(item => {
+            const info = configTipos[item.tipo];
+            const ativo = item.id === itemSelecionadoNoIndice ? "selecionado" : "";
+            return `
+              <li class="indice-item ${ativo}" onclick="selecionarNoIndice('${item.id}')">
+                <div class="indice-item-esq">
+                  <span class="bolinha" style="background:${info.cor}; flex-shrink:0"></span>
+                  <span class="indice-item-nome" title="${item.nome}">${item.nome}</span>
+                </div>
+                <span style="color:#71717a; font-size:0.75rem">→</span>
+              </li>
+            `;
+          }).join("") || `<li style="color:#71717a; font-size:0.82rem">Nenhum preparo neste capítulo.</li>`}
+        </ul>
+      `;
+    }
+
+    function selecionarNoIndice(itemId) {
+      itemSelecionadoNoIndice = itemId;
+      atualizarIndiceLateral();
+      abrirDetalheItem(itemId);
+
+      if (network) {
+        try {
+          network.selectNodes([itemId]);
+          network.focus(itemId, {
+            scale: 1.05,
+            animation: { duration: 350, easingFunction: "easeInOutQuad" }
+          });
+        } catch (e) {
+          renderizarMapa(itemId);
+        }
+      }
+    }
+
+    function alternarIngredientesNoMapa() {
+      mostrarIngredientesNoMapa = !mostrarIngredientesNoMapa;
+      const btn = document.getElementById("btn-toggle-ing");
+      btn.textContent = mostrarIngredientesNoMapa ? "Ocultar ingredientes" : "Mostrar ingredientes";
+      btn.classList.toggle("ativo", !mostrarIngredientesNoMapa);
+      if (modoAtual === "mapa") renderizarMapa(focoAtualId);
+    }
+
+    function reorganizarMapa() {
+      if (modoAtual !== "mapa") {
+        alternarModo("mapa");
+        return;
+      }
+      renderizarMapa(focoAtualId);
+    }
+
+    function alternarModo(modo) {
+      modoAtual = modo;
+      document.getElementById("btn-modo-mapa").classList.toggle("ativo", modo === "mapa");
+      document.getElementById("btn-modo-apostila").classList.toggle("ativo", modo === "apostila");
+      document.getElementById("btn-toggle-indice").style.display = modo === "mapa" ? "inline-block" : "none";
+      document.getElementById("btn-toggle-ing").style.display = modo === "mapa" ? "inline-block" : "none";
+      document.getElementById("btn-reorganizar").style.display = modo === "mapa" ? "inline-block" : "none";
+      document.getElementById("mapa").style.display = modo === "mapa" ? "block" : "none";
+      document.getElementById("apostila-view").style.display = modo === "apostila" ? "block" : "none";
+      atualizarIndiceLateral();
+      renderizarVisaoAtual(focoAtualId);
+    }
+
+    function resetarParaMapaGeral() {
+      capituloSelecionado = "TODOS";
+      focoAtualId = null;
+      itemSelecionadoNoIndice = null;
+      indiceAberto = false;
+      document.getElementById("filtro-capitulo").value = "TODOS";
+      alternarModo("mapa");
+    }
+
+    function renderizarVisaoAtual(focoItemId) {
+      if (modoAtual === "mapa") {
+        renderizarMapa(focoItemId);
+      } else {
+        renderizarApostila();
+      }
+    }
+
+    function buscarGlobal(termo) {
+      const box = document.getElementById("box-busca-resultados");
+      const q = termo.trim().toLowerCase();
+      if (!q) {
+        box.classList.remove("visivel");
+        return;
+      }
+
+      const matches = todosItens
+        .filter(i => i.nome.toLowerCase().includes(q) || (i.descricao && i.descricao.toLowerCase().includes(q)))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+      box.innerHTML = matches.map(item => {
+        const info = configTipos[item.tipo];
+        return `
+          <div class="busca-item" onclick="selecionarResultadoBusca('${item.id}')">
+            <div>
+              <strong>${item.nome}</strong>
+              <div style="font-size:0.72rem; color:#a1a1aa">${item.capitulo || "Geral"}</div>
+            </div>
+            <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+          </div>
+        `;
+      }).join("") || `<div class="busca-item" style="color:#a1a1aa">Nenhum termo encontrado.</div>`;
+
+      box.classList.add("visivel");
+    }
+
+    function selecionarResultadoBusca(itemId) {
+      document.getElementById("box-busca-resultados").classList.remove("visivel");
+      document.getElementById("input-busca-global").value = "";
+      abrirDetalheItem(itemId);
+      if (modoAtual === "mapa") {
+        renderizarMapa(itemId);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".busca-wrapper")) {
+        document.getElementById("box-busca-resultados").classList.remove("visivel");
+      }
+    });
+
+    function renderizarApostila() {
+      const container = document.getElementById("apostila-view");
+      const itensFiltrados = capituloSelecionado === "TODOS"
+        ? todosItens
+        : todosItens.filter(i => (i.capitulo || "Geral") === capituloSelecionado);
+
+      const porCapitulo = {};
+      itensFiltrados.forEach(item => {
+        const cap = item.capitulo || "Geral";
+        if (!porCapitulo[cap]) porCapitulo[cap] = [];
+        porCapitulo[cap].push(item);
+      });
+
+      const capsOrdenados = Object.keys(porCapitulo).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      container.innerHTML = capsOrdenados.map(cap => {
+        const lista = porCapitulo[cap].sort((a, b) => {
+          const ordemTipo = { categoria: 1, tecnica: 2, preparo_base: 3, receita: 4, ingrediente: 5, cozinha: 6 };
+          return (ordemTipo[a.tipo] || 9) - (ordemTipo[b.tipo] || 9) || a.nome.localeCompare(b.nome, "pt-BR");
+        });
+
+        const cards = lista.map(item => {
+          const info = configTipos[item.tipo];
+          const comps = todasLigacoes
+            .filter(l => l.de === item.id)
+            .map(l => todosItens.find(i => i.id === l.para)?.nome)
+            .filter(Boolean);
+
+          return `
+            <div class="card-estudo" onclick="abrirDetalheItem('${item.id}')">
+              <div class="card-topo">
+                <h3>${item.nome}</h3>
+                <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+              </div>
+              <p class="card-desc">${item.descricao || "<span style='color:#71717a'>Sem anotação registrada.</span>"}</p>
+              ${comps.length ? `
+                <div class="card-tags-comp">
+                  ${comps.map(c => `<span class="mini-chip">${c}</span>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="cap-secao">
+            <div class="cap-titulo">
+              <h2>${cap}</h2>
+              <button class="btn-topo" onclick="verCapituloNoMapa('${cap}')">🎯 Ver este capítulo no mapa</button>
+            </div>
+            <div class="cards-grid">${cards}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function verCapituloNoMapa(cap) {
+      capituloSelecionado = cap;
+      focoAtualId = null;
+      document.getElementById("filtro-capitulo").value = cap;
+      indiceAberto = true;
+      alternarModo("mapa");
+    }
+
     function marcarCategoriaAtiva(tipoAtivo) {
       document.querySelectorAll(".tag-btn").forEach(btn => {
         btn.classList.toggle("ativo", btn.dataset.tipo === tipoAtivo);
       });
-    }
-
-    function opcoesItensOrdenadas() {
-      return [...todosItens]
-        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
-        .map(i => `<option value="${i.id}">${i.nome} (${configTipos[i.tipo]?.label || i.tipo})</option>`)
-        .join("");
-    }
-
-    function opcoesRelacoes() {
-      return Object.entries(rotulosRelacao)
-        .map(([chave, rotulo]) => `<option value="${chave}">${rotulo}</option>`)
-        .join("");
-    }
-
-    function atualizarPreviewFrase() {
-      const nomeNovo = document.getElementById("novo-nome")?.value.trim() || "[Novo item]";
-      const rel = document.getElementById("novo-relacao")?.value;
-      const destSelect = document.getElementById("novo-destino");
-      const previewEl = document.getElementById("preview-novo");
-      if (!previewEl || !destSelect) return;
-
-      if (!destSelect.value) {
-        previewEl.style.display = "none";
-        return;
-      }
-      const nomeDestino = destSelect.options[destSelect.selectedIndex].text.split(" (")[0];
-      previewEl.style.display = "block";
-      previewEl.innerHTML = `Seta: <strong>${nomeNovo}</strong> — <em>${rotulosRelacao[rel]}</em> → <strong>${nomeDestino}</strong>`;
-    }
-
-    function atualizarPreviewLigacaoExistente() {
-      const deSel = document.getElementById("lig-de");
-      const paraSel = document.getElementById("lig-para");
-      const relSel = document.getElementById("lig-relacao");
-      const prev = document.getElementById("preview-existente");
-      if (!deSel || !paraSel || !relSel || !prev) return;
-
-      const nomeDe = deSel.options[deSel.selectedIndex]?.text.split(" (")[0] || "";
-      const nomePara = paraSel.options[paraSel.selectedIndex]?.text.split(" (")[0] || "";
-      prev.innerHTML = `Seta: <strong>${nomeDe}</strong> — <em>${rotulosRelacao[relSel.value]}</em> → <strong>${nomePara}</strong>`;
-    }
-
-    function abrirFormularioCadastro(mensagem = "", tipoMsg = "") {
-      marcarCategoriaAtiva(null);
-      const gaveta = document.getElementById("gaveta");
-      gaveta.classList.add("aberta");
-
-      const opcoesItens = opcoesItensOrdenadas();
-      const opcoesTipos = Object.entries(configTipos)
-        .map(([chave, info]) => `<option value="${chave}">${info.label}</option>`)
-        .join("");
-
-      gaveta.innerHTML = `
-        <div class="gaveta-topo">
-          <h2>Adicionar ao CookMap</h2>
-          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
-        </div>
-
-        <div id="msg-cadastro" class="feedback-msg ${tipoMsg}">${mensagem}</div>
-
-        <form class="card-form" onsubmit="salvarNovoItem(event)">
-          <h3>1. Novo bloco (Item)</h3>
-          <label class="label-form">
-            Nome *
-            <input id="novo-nome" class="campo-form" type="text" placeholder="Ex: Roux branco" oninput="atualizarPreviewFrase()" required />
-          </label>
-          <label class="label-form">
-            Categoria *
-            <select id="novo-tipo" class="campo-form">${opcoesTipos}</select>
-          </label>
-          <label class="label-form">
-            Anotação / Proporção (opcional)
-            <textarea id="novo-desc" class="campo-form" placeholder="Opcional. Deixe vazio para ingredientes simples."></textarea>
-          </label>
-          <label class="label-form">
-            Relação (opcional)
-            <select id="novo-relacao" class="campo-form" onchange="atualizarPreviewFrase()">${opcoesRelacoes()}</select>
-          </label>
-          <label class="label-form">
-            Com qual item existente?
-            <select id="novo-destino" class="campo-form" onchange="atualizarPreviewFrase()">
-              <option value="">— Não conectar agora —</option>
-              ${opcoesItens}
-            </select>
-          </label>
-          <div id="preview-novo" class="preview-frase" style="display:none"></div>
-          <button type="submit" class="btn-focar">Salvar Item</button>
-        </form>
-
-        <form class="card-form" onsubmit="salvarNovaLigacao(event)">
-          <h3>2. Conectar dois blocos que já existem</h3>
-          <label class="label-form">
-            Este bloco...
-            <select id="lig-de" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesItens}</select>
-          </label>
-          <label class="label-form">
-            ...tem a relação...
-            <select id="lig-relacao" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesRelacoes()}</select>
-          </label>
-          <label class="label-form">
-            ...com este bloco:
-            <select id="lig-para" class="campo-form" onchange="atualizarPreviewLigacaoExistente()">${opcoesItens}</select>
-          </label>
-          <div id="preview-existente" class="preview-frase"></div>
-          <button type="submit" class="btn-secundario">Salvar Ligação</button>
-        </form>
-      `;
-      atualizarPreviewLigacaoExistente();
-    }
-
-    async function salvarNovoItem(event) {
-      event.preventDefault();
-      const nome = document.getElementById("novo-nome").value;
-      const tipo = document.getElementById("novo-tipo").value;
-      const descricao = document.getElementById("novo-desc").value;
-      const destino = document.getElementById("novo-destino").value;
-      const relacao = document.getElementById("novo-relacao").value;
-
-      const res = await fetch("/itens", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, tipo, descricao })
-      });
-
-      const dados = await res.json();
-      if (!res.ok) {
-        abrirFormularioCadastro(dados.detail || "Erro ao salvar item.", "erro");
-        return;
-      }
-
-      if (destino) {
-        await fetch("/ligacoes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ de: dados.id, para: destino, relacao })
-        });
-      }
-
-      await recarregarDados();
-      renderizarMapa(focoAtual);
-      abrirFormularioCadastro(`"${dados.nome}" salvo no CookMap!`, "ok");
-    }
-
-    async function salvarNovaLigacao(event) {
-      event.preventDefault();
-      const de = document.getElementById("lig-de").value;
-      const relacao = document.getElementById("lig-relacao").value;
-      const para = document.getElementById("lig-para").value;
-
-      if (de === para) {
-        abrirFormularioCadastro("Escolha dois blocos diferentes para conectar.", "erro");
-        return;
-      }
-
-      const res = await fetch("/ligacoes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ de, para, relacao })
-      });
-
-      const dados = await res.json();
-      if (!res.ok) {
-        abrirFormularioCadastro(dados.detail || "Erro ao criar ligação.", "erro");
-        return;
-      }
-
-      await recarregarDados();
-      renderizarMapa(focoAtual);
-      abrirFormularioCadastro("Ligação salva no CookMap!", "ok");
     }
 
     function abrirListaCategoria(tipo, filtroTexto = "") {
@@ -655,13 +868,12 @@
           placeholder="Filtrar ${info.plural.toLowerCase()}..."
           value="${filtroTexto}"
           oninput="abrirListaCategoria('${tipo}', this.value)"
-          autofocus
         />
         <ul class="lista-az">
           ${filtrados.map(item => `
             <li onclick="abrirDetalheItem('${item.id}')">
               <span>${item.nome}</span>
-              <span style="color:#71717a">→</span>
+              <span style="color:#71717a; font-size:0.75rem">${item.capitulo || ""} →</span>
             </li>
           `).join("") || `<li style="color:#71717a; cursor:default">Nenhum item encontrado.</li>`}
         </ul>
@@ -672,6 +884,8 @@
       const item = todosItens.find(i => i.id === itemId);
       if (!item) return;
 
+      itemSelecionadoNoIndice = itemId;
+      atualizarIndiceLateral();
       marcarCategoriaAtiva(item.tipo);
       const info = configTipos[item.tipo];
       const gaveta = document.getElementById("gaveta");
@@ -683,8 +897,10 @@
           const outroId = l.de === item.id ? l.para : l.de;
           const outroItem = todosItens.find(i => i.id === outroId);
           return {
+            de: l.de,
+            para: l.para,
+            relacao: l.relacao,
             outro: outroItem,
-            rawLigacao: l,
             rotulo: rotulosCurtosSeta[l.relacao] || l.relacao
           };
         })
@@ -703,16 +919,10 @@
             <h3>${infoVizinho.plural}</h3>
             <ul class="lista-az">
               ${lista.map(c => `
-                <li onclick="abrirDetalheItem('${c.outro.id}')">
-                  <span>${c.outro.nome}</span>
-                  <div class="rel-actions">
-                    <span style="font-size:0.75rem; color:#a1a1aa">${c.rotulo}</span>
-                    <button
-                      class="btn-del-rel"
-                      title="Remover esta ligação"
-                      onclick="event.stopPropagation(); removerLigacaoUnica('${c.rawLigacao.de}', '${c.rawLigacao.para}', '${c.rawLigacao.relacao}', '${item.id}')"
-                    >✕</button>
-                  </div>
+                <li>
+                  <span style="flex:1" onclick="abrirDetalheItem('${c.outro.id}')">${c.outro.nome}</span>
+                  <span style="font-size:0.74rem; color:#a1a1aa">${c.rotulo}</span>
+                  <button class="btn-x-lig" title="Remover ligação" onclick="removerLigacao('${c.de}', '${c.para}', '${c.relacao}', '${item.id}')">✕</button>
                 </li>
               `).join("")}
             </ul>
@@ -724,91 +934,102 @@
         <button class="btn-voltar" onclick="abrirListaCategoria('${item.tipo}')">← Voltar para ${info.plural}</button>
         <div class="gaveta-topo">
           <h2>${item.nome}</h2>
-          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+          <div style="display:flex; align-items:center; gap:6px">
+            <button class="btn-editar" onclick="abrirEdicaoItem('${item.id}')">✏️ Editar</button>
+            <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+          </div>
         </div>
-        <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+          <span class="badge-tipo" style="background:${info.cor}">${info.label}</span>
+          <span class="mini-chip">${item.capitulo || "Geral"}</span>
+        </div>
         ${item.descricao ? `<p class="descricao-item">${item.descricao}</p>` : ""}
-        <button class="btn-focar" onclick="renderizarMapa('${item.id}')">🎯 Ver no mapa</button>
+        <button class="btn-focar" onclick="alternarModo('mapa'); renderizarMapa('${item.id}');">🎯 Ver focado no mapa</button>
+        ${focoAtualId ? `<button class="btn-topo" style="width:100%" onclick="sairDoFoco()">↩️ Voltar para visão completa</button>` : ""}
         ${blocosConexoes || `<p style="color:#71717a; font-size:0.85rem">Sem conexões registradas.</p>`}
-        <button class="btn-perigo" onclick="abrirModalExclusao('${item.id}')">🗑 Excluir "${item.nome}"</button>
+        <hr style="border:0; border-top:1px solid #3f3f46; width:100%">
+        <button class="btn-perigo" onclick="excluirItem('${item.id}')">🗑️ Excluir este item</button>
       `;
     }
 
-    async function removerLigacaoUnica(de, para, relacao, itemAtualId) {
-      const res = await fetch("/ligacoes", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ de, para, relacao })
-      });
-      if (!res.ok) return;
-
-      await recarregarDados();
-      renderizarMapa(focoAtual);
-      abrirDetalheItem(itemAtualId);
-      mostrarToast("Ligação removida.");
+    function sairDoFoco() {
+      focoAtualId = null;
+      renderizarMapa(null);
+      if (itemSelecionadoNoIndice) {
+        abrirDetalheItem(itemSelecionadoNoIndice);
+      }
     }
 
-    function abrirModalExclusao(itemId) {
+    function abrirEdicaoItem(itemId) {
       const item = todosItens.find(i => i.id === itemId);
       if (!item) return;
 
-      const ligacoesAfetadas = todasLigacoes.filter(l => l.de === itemId || l.para === itemId);
-      const linhasLista = ligacoesAfetadas.map(l => {
-        const nomeDe = todosItens.find(i => i.id === l.de)?.nome || l.de;
-        const nomePara = todosItens.find(i => i.id === l.para)?.nome || l.para;
-        return `<li>${nomeDe} <em>(${rotulosCurtosSeta[l.relacao]})</em> → ${nomePara}</li>`;
-      }).join("");
+      const gaveta = document.getElementById("gaveta");
+      const capsExistentes = [...new Set(todosItens.map(i => i.capitulo || "Geral"))];
 
-      const avisoLigacoes = ligacoesAfetadas.length > 0
-        ? `<p>Ele possui <strong>${ligacoesAfetadas.length} ligação(ões)</strong> que também serão perdidas:</p>
-           <ul class="modal-lista">${linhasLista}</ul>`
-        : `<p>Ele não possui nenhuma ligação registrada.</p>`;
-
-      document.getElementById("modal-conteudo").innerHTML = `
-        <h3>Excluir "${item.nome}"?</h3>
-        ${avisoLigacoes}
-        <div class="modal-botoes">
-          <button class="btn-geral" onclick="fecharModalExclusao()">Cancelar</button>
-          <button class="btn-confirmar-del" onclick="confirmarExclusaoItem('${item.id}')">Sim, excluir</button>
+      gaveta.innerHTML = `
+        <button class="btn-voltar" onclick="abrirDetalheItem('${item.id}')">← Cancelar edição</button>
+        <div class="gaveta-topo">
+          <h2>Editar: ${item.nome}</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
         </div>
+        <div id="feedback-form" class="msg-feedback"></div>
+
+        <form class="form-bloco" onsubmit="salvarEdicaoItem(event, '${item.id}')">
+          <div class="form-grupo">
+            <label>Nome *</label>
+            <input class="busca-input" id="edit-nome" type="text" required value="${item.nome.replace(/"/g, '&quot;')}" />
+          </div>
+          <div class="form-grupo">
+            <label>Categoria *</label>
+            <select class="form-select" id="edit-tipo">
+              ${Object.entries(configTipos).map(([val, info]) => `
+                <option value="${val}" ${val === item.tipo ? "selected" : ""}>${info.label}</option>
+              `).join("")}
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label>Capítulo</label>
+            <input class="busca-input" id="edit-capitulo" list="lista-caps" value="${(item.capitulo || 'Geral').replace(/"/g, '&quot;')}" />
+            <datalist id="lista-caps">
+              ${capsExistentes.map(c => `<option value="${c}">`).join("")}
+            </datalist>
+          </div>
+          <div class="form-grupo">
+            <label>Anotação / Proporção</label>
+            <textarea class="form-textarea" id="edit-desc">${item.descricao || ""}</textarea>
+          </div>
+          <button type="submit" class="btn-focar">💾 Salvar Alterações</button>
+        </form>
       `;
-      document.getElementById("modal-overlay").classList.add("visivel");
     }
 
-    function fecharModalExclusao() {
-      document.getElementById("modal-overlay").classList.remove("visivel");
-    }
+    async function salvarEdicaoItem(e, itemId) {
+      e.preventDefault();
+      const payload = {
+        id: itemId,
+        nome: document.getElementById("edit-nome").value.trim(),
+        tipo: document.getElementById("edit-tipo").value,
+        capitulo: document.getElementById("edit-capitulo").value.trim() || "Geral",
+        descricao: document.getElementById("edit-desc").value.trim()
+      };
 
-    async function confirmarExclusaoItem(itemId) {
-      const item = todosItens.find(i => i.id === itemId);
-      fecharModalExclusao();
+      const resp = await fetch(`/itens/${itemId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-      const res = await fetch(`/itens/${itemId}`, { method: "DELETE" });
-      if (!res.ok) return;
+      if (!resp.ok) {
+        mostrarFeedback("Erro ao atualizar item.", "erro");
+        return;
+      }
 
-      if (focoAtual === itemId) focoAtual = null;
-      await recarregarDados();
-      fecharGaveta();
-      renderizarMapa(focoAtual);
-      mostrarToast(`"${item?.nome || "Item"}" excluído.`);
-    }
-
-    function mostrarToast(texto) {
-      document.getElementById("toast-texto").textContent = texto;
-      document.getElementById("toast-desfazer").classList.add("visivel");
-    }
-
-    function esconderToast() {
-      document.getElementById("toast-desfazer").classList.remove("visivel");
-    }
-
-    async function desfazerUltimaExclusao() {
-      const res = await fetch("/desfazer", { method: "POST" });
-      if (!res.ok) return;
-
-      esconderToast();
-      await recarregarDados();
-      renderizarMapa(focoAtual);
+      await carregarDados();
+      atualizarSeletorCapitulos();
+      atualizarIndiceLateral();
+      renderizarVisaoAtual(focoAtualId);
+      abrirDetalheItem(itemId);
     }
 
     function fecharGaveta() {
@@ -816,54 +1037,372 @@
       marcarCategoriaAtiva(null);
     }
 
-    function renderizarMapa(focoItemId) {
-      focoAtual = focoItemId;
-      let itensVisiveis = todosItens;
-      let ligacoesVisiveis = todasLigacoes;
+    function abrirFormularioNovo() {
+      marcarCategoriaAtiva(null);
+      const gaveta = document.getElementById("gaveta");
+      gaveta.classList.add("aberta");
 
+      const opcoesItens = todosItens
+        .slice()
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+        .map(i => `<option value="${i.id}">${i.nome} (${configTipos[i.tipo]?.label || i.tipo})</option>`)
+        .join("");
+
+      gaveta.innerHTML = `
+        <div class="gaveta-topo">
+          <h2>Adicionar ao CookMap</h2>
+          <button class="btn-fechar" onclick="fecharGaveta()">✕</button>
+        </div>
+        <div id="feedback-form" class="msg-feedback"></div>
+
+        <form class="form-bloco" onsubmit="salvarNovoItem(event)">
+          <h3>1. Novo bloco (Item)</h3>
+          <div class="form-grupo">
+            <label>Nome *</label>
+            <input class="busca-input" id="novo-nome" type="text" required placeholder="Ex: Fundo claro de aves" />
+          </div>
+          <div class="form-grupo">
+            <label>Categoria *</label>
+            <select class="form-select" id="novo-tipo">
+              <option value="ingrediente">Ingrediente</option>
+              <option value="tecnica">Técnica</option>
+              <option value="preparo_base">Preparo Base</option>
+              <option value="receita">Receita</option>
+              <option value="categoria">Categoria</option>
+              <option value="cozinha">Cozinha</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label>Anotação / Proporção (opcional)</label>
+            <textarea class="form-textarea" id="novo-desc" placeholder="Proporções, técnica ou observação..."></textarea>
+          </div>
+          <div class="form-grupo">
+            <label>Relação (opcional)</label>
+            <select class="form-select" id="novo-relacao">
+              <option value="feito_com">é feito com</option>
+              <option value="derivado_de">é derivado de</option>
+              <option value="e_um">é um(a)</option>
+              <option value="origem">tem origem em</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label>Com qual item existente?</label>
+            <select class="form-select" id="novo-conectar-com">
+              <option value="">— Não conectar agora —</option>
+              ${opcoesItens}
+            </select>
+          </div>
+          <button type="submit" class="btn-focar">Salvar Item</button>
+        </form>
+
+        <form class="form-bloco" onsubmit="salvarNovaLigacao(event)">
+          <h3>2. Conectar dois blocos que já existem</h3>
+          <div class="form-grupo">
+            <label>Este bloco...</label>
+            <select class="form-select" id="lig-de" required>${opcoesItens}</select>
+          </div>
+          <div class="form-grupo">
+            <label>...tem qual relação?</label>
+            <select class="form-select" id="lig-relacao">
+              <option value="feito_com">é feito com</option>
+              <option value="derivado_de">é derivado de</option>
+              <option value="e_um">é um(a)</option>
+              <option value="origem">tem origem em</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label>...com este bloco?</label>
+            <select class="form-select" id="lig-para" required>${opcoesItens}</select>
+          </div>
+          <button type="submit" class="btn-secundario">Criar Ligação</button>
+        </form>
+      `;
+    }
+
+    function mostrarFeedback(texto, tipo) {
+      const el = document.getElementById("feedback-form");
+      if (!el) return;
+      el.textContent = texto;
+      el.className = `msg-feedback ${tipo}`;
+    }
+
+    async function salvarNovoItem(e) {
+      e.preventDefault();
+      const payload = {
+        nome: document.getElementById("novo-nome").value.trim(),
+        tipo: document.getElementById("novo-tipo").value,
+        descricao: document.getElementById("novo-desc").value.trim(),
+        capitulo: capituloSelecionado !== "TODOS" ? capituloSelecionado : "Geral",
+        conectar_com_id: document.getElementById("novo-conectar-com").value || null,
+        relacao: document.getElementById("novo-relacao").value
+      };
+
+      const resp = await fetch("/itens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const erro = await resp.json();
+        mostrarFeedback(erro.detail || "Erro ao salvar item.", "erro");
+        return;
+      }
+
+      await carregarDados();
+      atualizarSeletorCapitulos();
+      atualizarIndiceLateral();
+      renderizarVisaoAtual(focoAtualId);
+      abrirFormularioNovo();
+      mostrarFeedback(`"${payload.nome}" salvo no CookMap!`, "ok");
+    }
+
+    async function salvarNovaLigacao(e) {
+      e.preventDefault();
+      const payload = {
+        de: document.getElementById("lig-de").value,
+        para: document.getElementById("lig-para").value,
+        relacao: document.getElementById("lig-relacao").value
+      };
+
+      const resp = await fetch("/ligacoes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const erro = await resp.json();
+        mostrarFeedback(erro.detail || "Erro ao criar ligação.", "erro");
+        return;
+      }
+
+      await carregarDados();
+      renderizarVisaoAtual(focoAtualId);
+      mostrarFeedback("Ligação criada com sucesso!", "ok");
+    }
+
+    async function excluirItem(itemId) {
+      const item = todosItens.find(i => i.id === itemId);
+      if (!item) return;
+
+      const ligacoesDoItem = todasLigacoes.filter(l => l.de === itemId || l.para === itemId);
+      backupUndo = { tipo: "item", item, ligacoes: ligacoesDoItem };
+
+      if (focoAtualId === itemId) focoAtualId = null;
+
+      await fetch(`/itens/${itemId}`, { method: "DELETE" });
+      await carregarDados();
+      atualizarSeletorCapitulos();
+      atualizarIndiceLateral();
+      fecharGaveta();
+      renderizarVisaoAtual(focoAtualId);
+      exibirToastUndo(`"${item.nome}" removido.`);
+    }
+
+    async function removerLigacao(de, para, relacao, itemAbertoId) {
+      backupUndo = { tipo: "ligacao", ligacao: { de, para, relacao } };
+      await fetch(`/ligacoes?de=${de}&para=${para}&relacao=${relacao}`, { method: "DELETE" });
+      await carregarDados();
+      renderizarVisaoAtual(focoAtualId);
+      abrirDetalheItem(itemAbertoId);
+      exibirToastUndo("Ligação removida.");
+    }
+
+    function exibirToastUndo(mensagem) {
+      const toast = document.getElementById("toast-undo");
+      document.getElementById("toast-texto").textContent = mensagem;
+      toast.classList.add("visivel");
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => {
+        toast.classList.remove("visivel");
+        backupUndo = null;
+      }, 6000);
+    }
+
+    async function desfazerExclusao() {
+      if (!backupUndo) return;
+      document.getElementById("toast-undo").classList.remove("visivel");
+
+      if (backupUndo.tipo === "item") {
+        await fetch("/itens", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: backupUndo.item.nome,
+            tipo: backupUndo.item.tipo,
+            descricao: backupUndo.item.descricao,
+            capitulo: backupUndo.item.capitulo || "Geral"
+          })
+        });
+        for (const lig of backupUndo.ligacoes) {
+          await fetch("/ligacoes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(lig)
+          });
+        }
+      } else if (backupUndo.tipo === "ligacao") {
+        await fetch("/ligacoes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(backupUndo.ligacao)
+        });
+      }
+
+      backupUndo = null;
+      await carregarDados();
+      atualizarSeletorCapitulos();
+      atualizarIndiceLateral();
+      renderizarVisaoAtual(focoAtualId);
+    }
+
+    function calcularNivelHierarquico(item, focoItemId) {
       if (focoItemId) {
-        ligacoesVisiveis = todasLigacoes.filter(l => l.de === focoItemId || l.para === focoItemId);
-        const idsVizinhos = new Set([focoItemId]);
+        if (item.id === focoItemId) return 1;
+        if (item.tipo === "categoria" || item.tipo === "cozinha") return 0;
+        const ehComponenteDoFocado = todasLigacoes.some(
+          l => l.de === focoItemId && l.para === item.id && l.relacao === "feito_com"
+        );
+        if (ehComponenteDoFocado && item.tipo === "preparo_base") return 2;
+        if (item.tipo === "preparo_base") return 2;
+        if (item.tipo === "receita") return 2;
+        if (item.tipo === "tecnica") return 3;
+        if (item.tipo === "ingrediente") return 4;
+      }
+
+      const ehDerivado = todasLigacoes.some(l => l.de === item.id && l.relacao === "derivado_de");
+      if (item.tipo === "preparo_base" && ehDerivado) {
+        const derivadoDeOutroDerivado = todasLigacoes.some(l => {
+          if (l.de !== item.id || l.relacao !== "derivado_de") return false;
+          return todasLigacoes.some(l2 => l2.de === l.para && l2.relacao === "derivado_de");
+        });
+        return derivadoDeOutroDerivado ? 3 : 2;
+      }
+      if (item.tipo === "receita") return 3;
+      if (item.tipo === "tecnica") return 4;
+      if (item.tipo === "ingrediente") return 5;
+      return configTipos[item.tipo]?.nivel ?? 1;
+    }
+
+    function renderizarMapa(focoItemId) {
+      focoAtualId = focoItemId || null;
+      let itensVisiveis = todosItens.slice();
+      let ligacoesVisiveis = todasLigacoes.slice();
+
+      if (focoAtualId) {
+        ligacoesVisiveis = todasLigacoes.filter(l => l.de === focoAtualId || l.para === focoAtualId);
+        const idsVizinhos = new Set([focoAtualId]);
         ligacoesVisiveis.forEach(l => {
           idsVizinhos.add(l.de);
           idsVizinhos.add(l.para);
         });
         itensVisiveis = todosItens.filter(i => idsVizinhos.has(i.id));
+      } else {
+        if (capituloSelecionado !== "TODOS") {
+          const idsCap = new Set(
+            todosItens.filter(i => (i.capitulo || "Geral") === capituloSelecionado).map(i => i.id)
+          );
+          itensVisiveis = todosItens.filter(i => idsCap.has(i.id));
+          ligacoesVisiveis = todasLigacoes.filter(l => idsCap.has(l.de) && idsCap.has(l.para));
+        }
+        if (!mostrarIngredientesNoMapa) {
+          const idsNaoIng = new Set(itensVisiveis.filter(i => i.tipo !== "ingrediente").map(i => i.id));
+          itensVisiveis = itensVisiveis.filter(i => idsNaoIng.has(i.id));
+          ligacoesVisiveis = ligacoesVisiveis.filter(l => idsNaoIng.has(l.de) && idsNaoIng.has(l.para));
+        }
       }
 
       const nodes = new vis.DataSet(
-        itensVisiveis.map(item => ({
-          id: item.id,
-          label: item.nome,
-          color: {
-            background: configTipos[item.tipo]?.cor || "#71717a",
-            border: item.id === focoItemId ? "#facc15" : "#ffffff"
-          },
-          font: { color: "#ffffff", size: 16, bold: true },
-          shape: "box",
-          margin: 12,
-          borderWidth: item.id === focoItemId ? 3 : 1.5
-        }))
+        itensVisiveis.map(item => {
+          const corBase = configTipos[item.tipo]?.cor || "#71717a";
+          return {
+            id: item.id,
+            label: item.nome,
+            level: calcularNivelHierarquico(item, focoAtualId),
+            color: {
+              background: corBase,
+              border: item.id === focoAtualId ? "#facc15" : "#ffffff",
+              highlight: {
+                background: corBase,
+                border: "#facc15"
+              },
+              hover: {
+                background: corBase,
+                border: "#fde047"
+              }
+            },
+            font: { color: "#ffffff", size: 14, bold: true },
+            shape: "box",
+            margin: 10,
+            borderWidth: item.id === focoAtualId ? 3.5 : 1.5,
+            borderWidthSelected: 3.5
+          };
+        })
       );
 
       const edges = new vis.DataSet(
-        ligacoesVisiveis.map(lig => ({
-          from: lig.de,
-          to: lig.para,
-          label: rotulosCurtosSeta[lig.relacao] || lig.relacao,
-          arrows: "to",
-          font: { color: "#a1a1aa", size: 12, strokeWidth: 0 },
-          color: { color: "#71717a" }
-        }))
+        ligacoesVisiveis.map(lig => {
+          const inverteFluxo = lig.relacao === "e_um" || lig.relacao === "derivado_de";
+          const from = inverteFluxo ? lig.para : lig.de;
+          const to = inverteFluxo ? lig.de : lig.para;
+          const rotulo = lig.relacao === "e_um" ? "inclui" : (rotulosCurtosSeta[lig.relacao] || lig.relacao);
+
+          const esconderNoGeral = !focoAtualId && lig.relacao === "feito_com";
+
+          return {
+            from,
+            to,
+            title: rotulo,
+            label: focoAtualId ? rotulo : undefined,
+            arrows: "to",
+            smooth: {
+              type: "cubicBezier",
+              forceDirection: "vertical",
+              roundness: 0.45
+            },
+            font: {
+              color: "#a1a1aa",
+              size: 11,
+              strokeWidth: 3,
+              strokeColor: "#18181b"
+            },
+            color: {
+              color: esconderNoGeral ? "rgba(63, 63, 70, 0.08)" : "#52525b",
+              highlight: "#facc15",
+              hover: "#a1a1aa"
+            },
+            width: focoAtualId ? 2 : 1.5,
+            selectionWidth: 2.5
+          };
+        })
       );
 
       const container = document.getElementById("mapa");
       network = new vis.Network(container, { nodes, edges }, {
+        layout: {
+          hierarchical: {
+            enabled: true,
+            direction: "UD",
+            sortMethod: "directed",
+            levelSeparation: 115,
+            nodeSpacing: 165,
+            treeSpacing: 200,
+            blockShifting: true,
+            edgeMinimization: true,
+            parentCentralization: true
+          }
+        },
+        interaction: {
+          hover: true,
+          tooltipDelay: 120
+        },
         physics: {
-          stabilization: true,
-          barnesHut: { springLength: 170 }
+          enabled: false
         }
       });
+
+      network.setOptions({ layout: { hierarchical: false } });
 
       network.on("click", params => {
         if (params.nodes.length > 0) {

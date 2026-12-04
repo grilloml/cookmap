@@ -1,0 +1,395 @@
+{
+  "itens": [
+    {
+      "id": "roux",
+      "nome": "Roux",
+      "tipo": "tecnica",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Mistura cozida de gordura e farinha em partes iguais, usada como agente espessante de molhos."
+    },
+    {
+      "id": "bechamel",
+      "nome": "Béchamel",
+      "tipo": "preparo_base",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Molho branco clássico feito com roux branco e leite infusionado com cebola piqué."
+    },
+    {
+      "id": "sufle",
+      "nome": "Suflê",
+      "tipo": "receita",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Preparação aerada assada feita com base de béchamel e claras em neve."
+    },
+    {
+      "id": "molho-mae",
+      "nome": "Molho mãe",
+      "tipo": "categoria",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Os cinco molhos fundamentais da cozinha clássica francesa codificados por Escoffier."
+    },
+    {
+      "id": "francesa",
+      "nome": "Cozinha francesa",
+      "tipo": "cozinha",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Base técnica e codificação clássica da gastronomia ocidental."
+    },
+    {
+      "id": "manteiga",
+      "nome": "Manteiga",
+      "tipo": "ingrediente",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Emulsão de gordura láctea (mín. 80%) usada para emulsificar, dourar, dar sabor e compor o roux."
+    },
+    {
+      "id": "farinha-de-trigo",
+      "nome": "Farinha de trigo",
+      "tipo": "ingrediente",
+      "capitulo": "3. Espessantes e Molhos",
+      "descricao": "Base amilácea para espessantes como roux, beurre manié e singer."
+    },
+
+    {
+      "id": "aromaticos",
+      "nome": "Aromáticos",
+      "tipo": "categoria",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Elementos vegetais, ervas e especiarias usados para conferir aroma e base de sabor aos preparos."
+    },
+    {
+      "id": "cebola",
+      "nome": "Cebola",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Base principal do mirepoix e dos preparos aromáticos clássicos."
+    },
+    {
+      "id": "cenoura",
+      "nome": "Cenoura",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Confere doçura natural e cor ao mirepoix tradicional."
+    },
+    {
+      "id": "salsao",
+      "nome": "Salsão",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Aipo; traz frescor herbáceo e notas salinas aos fundos e mirepoix."
+    },
+    {
+      "id": "alho-poro",
+      "nome": "Alho-poró",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Substitui a cenoura no mirepoix branco e serve de invólucro no bouquet garni."
+    },
+    {
+      "id": "tomilho",
+      "nome": "Tomilho",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Erva aromática resistente a longas cocções."
+    },
+    {
+      "id": "louro",
+      "nome": "Louro",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Folha aromática essencial em sachets, bouquets e cebola piqué."
+    },
+    {
+      "id": "salsinha",
+      "nome": "Salsinha",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Talos usados em fundos e amarrados aromáticos; folhas usadas para finalização."
+    },
+    {
+      "id": "cravo-da-india",
+      "nome": "Cravo-da-índia",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Especiaria usada com moderação para espetar a cebola piqué."
+    },
+    {
+      "id": "pimenta-do-reino-grao",
+      "nome": "Pimenta-do-reino em grão",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Usada inteira ou levemente esmagada em sachets e fundos para aromatizar sem turvar o líquido."
+    },
+    {
+      "id": "presunto-cru",
+      "nome": "Presunto cru",
+      "tipo": "ingrediente",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Enriquece o sabor da matignon clássica."
+    },
+    {
+      "id": "mirepoix",
+      "nome": "Mirepoix",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Mistura aromática clássica: 50% cebola, 25% cenoura e 25% salsão. O tamanho do corte varia conforme o tempo de cocção."
+    },
+    {
+      "id": "mirepoix-branco",
+      "nome": "Mirepoix branco",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Variação sem cenoura (50% cebola, 25% alho-poró, 25% salsão) usada para não alterar a cor de fundos claros e veloutés."
+    },
+    {
+      "id": "matignon",
+      "nome": "Matignon",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Mirepoix comestível cortado em paysanne, suado na manteiga e geralmente enriquecido com presunto cru ou bacon para ser servido no prato."
+    },
+    {
+      "id": "bouquet-garni",
+      "nome": "Bouquet garni",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Amarrado aromático clássico: folha de alho-poró envolvendo talos de salsinha, tomilho e folha de louro, amarrado com barbante culinário."
+    },
+    {
+      "id": "sachet-depices",
+      "nome": "Sachet d'épices",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Trouxa de gaze amarrada com barbante contendo talos de salsinha, tomilho, folha de louro e pimenta-do-reino em grão esmagada."
+    },
+    {
+      "id": "cebola-pique",
+      "nome": "Cebola piqué",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Cebola descascada espetada com folha de louro e cravo-da-índia. Aromatizante clássico do leite para molho Béchamel."
+    },
+    {
+      "id": "cebola-brule",
+      "nome": "Cebola brûlé",
+      "tipo": "preparo_base",
+      "capitulo": "1. Base Aromática",
+      "descricao": "Cebola cortada ao meio transversalmente e tostada na chapa seca até carbonizar a superfície; confere cor escura e notas tostadas a fundos escuros e consommés."
+    },
+
+    {
+      "id": "fundos",
+      "nome": "Fundos",
+      "tipo": "categoria",
+      "capitulo": "2. Fundos",
+      "descricao": "Líquidos saborosos, límpidos e não espessados obtidos pela extração lenta de ossos, vegetais e aromáticos em água fria. Proporção padrão: 50% ossos, 10% mirepoix, 100% água."
+    },
+    {
+      "id": "deglacear",
+      "nome": "Deglacear",
+      "tipo": "tecnica",
+      "capitulo": "2. Fundos",
+      "descricao": "Dissolver os sucos caramelizados (sucs) presos no fundo da assadeira ou panela com líquido (água, vinho ou fundo) para recuperar sabor e cor."
+    },
+    {
+      "id": "pincar",
+      "nome": "Pinçar",
+      "tipo": "tecnica",
+      "capitulo": "2. Fundos",
+      "descricao": "Dourar extrato de tomate junto aos ossos e mirepoix no forno até caramelizar (sem queimar), trazendo cor intensa, acidez equilibrada e umami aos fundos escuros."
+    },
+    {
+      "id": "escumar",
+      "nome": "Escumar",
+      "tipo": "tecnica",
+      "capitulo": "2. Fundos",
+      "descricao": "Retirar continuamente a espuma e impurezas coaguladas da superfície durante o cozimento lento (frémissement, ~85-95 °C), evitando fervura vigorosa para não emulsificar gordura e turvar o fundo."
+    },
+    {
+      "id": "ossos-de-aves",
+      "nome": "Ossos de aves",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Carcaças, pescoços e asas de frango ricos em colágeno e sabor neutro."
+    },
+    {
+      "id": "ossos-de-bovino",
+      "nome": "Ossos de bovino",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Ossos de vitela ou boi (joelho, mocotó, costela) com alto teor de colágeno para encorpar o fundo."
+    },
+    {
+      "id": "espinhas-de-peixe",
+      "nome": "Espinhas de peixe",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Espinhas e cabeças de peixes brancos magros (ex: linguado, robalo), sempre sem guelras e bem lavadas."
+    },
+    {
+      "id": "extrato-de-tomate",
+      "nome": "Extrato de tomate",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Concentrado de tomate pinçado no preparo de fundos escuros."
+    },
+    {
+      "id": "vinho-branco-seco",
+      "nome": "Vinho branco seco",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Aporta acidez e frescor aromático ao fumê de peixe e deglaceagens claras."
+    },
+    {
+      "id": "agua-fria",
+      "nome": "Água fria",
+      "tipo": "ingrediente",
+      "capitulo": "2. Fundos",
+      "descricao": "Sempre iniciar fundos em água fria para permitir que as proteínas solúveis subam lentamente e sejam escumadas sem turvar o caldo."
+    },
+    {
+      "id": "fundo-claro-de-aves",
+      "nome": "Fundo claro de aves",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Fond blanc de volaille: ossos de aves em água fria + mirepoix + sachet d'épices. Cocção lenta de 3 a 4 horas, escumando constantemente."
+    },
+    {
+      "id": "fundo-claro-de-bovinos",
+      "nome": "Fundo claro de bovinos",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Fond blanc de veau: ossos de vitela/boi branqueados em água fria + mirepoix + sachet d'épices. Cocção lenta de 6 a 8 horas."
+    },
+    {
+      "id": "fundo-escuro-de-bovinos",
+      "nome": "Fundo escuro de bovinos",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Fond brun de veau: ossos assados + mirepoix caramelizado + extrato de tomate pinçado + cebola brûlé + sachet d'épices. Deglacear assadeira e cozinhar por 8 a 12 horas."
+    },
+    {
+      "id": "fume-de-peixe",
+      "nome": "Fumê de peixe",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Fumet de poisson: espinhas de peixe branco suadas na manteiga com mirepoix branco, deglaceadas com vinho branco seco + água fria + sachet d'épices. Cocção curta de 30 a 45 minutos."
+    },
+    {
+      "id": "fundo-de-legumes",
+      "nome": "Fundo de legumes",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Fond de légumes: água fria + mirepoix + alho-poró + sachet d'épices (pode incluir aparas de cogumelos e talos). Cocção de 45 min a 1 hora."
+    },
+    {
+      "id": "remouillage",
+      "nome": "Remouillage",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Segunda molhagem: fundo mais leve obtido ao cobrir novamente com água fria os ossos já usados em um primeiro fundo (geralmente escuro) e cozinhar por mais 4 a 6 horas. Usado para umedecer novos fundos ou reduzir em glace."
+    },
+    {
+      "id": "glace-de-viande",
+      "nome": "Glace de viande",
+      "tipo": "preparo_base",
+      "capitulo": "2. Fundos",
+      "descricao": "Redução extrema (cerca de 10:1) de um fundo escuro de bovinos ou remouillage até atingir consistência xaroposa que recobre as costas da colher e gelifica ao esfriar."
+    }
+  ],
+  "ligacoes": [
+    { "de": "roux", "para": "manteiga", "relacao": "feito_com" },
+    { "de": "roux", "para": "farinha-de-trigo", "relacao": "feito_com" },
+    { "de": "bechamel", "para": "roux", "relacao": "feito_com" },
+    { "de": "bechamel", "para": "molho-mae", "relacao": "e_um" },
+    { "de": "bechamel", "para": "francesa", "relacao": "origem" },
+    { "de": "sufle", "para": "bechamel", "relacao": "feito_com" },
+
+    { "de": "mirepoix", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "mirepoix", "para": "cebola", "relacao": "feito_com" },
+    { "de": "mirepoix", "para": "cenoura", "relacao": "feito_com" },
+    { "de": "mirepoix", "para": "salsao", "relacao": "feito_com" },
+
+    { "de": "mirepoix-branco", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "mirepoix-branco", "para": "mirepoix", "relacao": "derivado_de" },
+    { "de": "mirepoix-branco", "para": "cebola", "relacao": "feito_com" },
+    { "de": "mirepoix-branco", "para": "alho-poro", "relacao": "feito_com" },
+    { "de": "mirepoix-branco", "para": "salsao", "relacao": "feito_com" },
+
+    { "de": "matignon", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "matignon", "para": "mirepoix", "relacao": "derivado_de" },
+    { "de": "matignon", "para": "cebola", "relacao": "feito_com" },
+    { "de": "matignon", "para": "cenoura", "relacao": "feito_com" },
+    { "de": "matignon", "para": "salsao", "relacao": "feito_com" },
+    { "de": "matignon", "para": "presunto-cru", "relacao": "feito_com" },
+    { "de": "matignon", "para": "manteiga", "relacao": "feito_com" },
+
+    { "de": "bouquet-garni", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "bouquet-garni", "para": "alho-poro", "relacao": "feito_com" },
+    { "de": "bouquet-garni", "para": "salsinha", "relacao": "feito_com" },
+    { "de": "bouquet-garni", "para": "tomilho", "relacao": "feito_com" },
+    { "de": "bouquet-garni", "para": "louro", "relacao": "feito_com" },
+
+    { "de": "sachet-depices", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "sachet-depices", "para": "salsinha", "relacao": "feito_com" },
+    { "de": "sachet-depices", "para": "tomilho", "relacao": "feito_com" },
+    { "de": "sachet-depices", "para": "louro", "relacao": "feito_com" },
+    { "de": "sachet-depices", "para": "pimenta-do-reino-grao", "relacao": "feito_com" },
+
+    { "de": "cebola-pique", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "cebola-pique", "para": "cebola", "relacao": "feito_com" },
+    { "de": "cebola-pique", "para": "louro", "relacao": "feito_com" },
+    { "de": "cebola-pique", "para": "cravo-da-india", "relacao": "feito_com" },
+    { "de": "bechamel", "para": "cebola-pique", "relacao": "feito_com" },
+
+    { "de": "cebola-brule", "para": "aromaticos", "relacao": "e_um" },
+    { "de": "cebola-brule", "para": "cebola", "relacao": "feito_com" },
+
+    { "de": "fundo-claro-de-aves", "para": "fundos", "relacao": "e_um" },
+    { "de": "fundo-claro-de-aves", "para": "ossos-de-aves", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-aves", "para": "agua-fria", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-aves", "para": "mirepoix", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-aves", "para": "sachet-depices", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-aves", "para": "escumar", "relacao": "feito_com" },
+
+    { "de": "fundo-claro-de-bovinos", "para": "fundos", "relacao": "e_um" },
+    { "de": "fundo-claro-de-bovinos", "para": "ossos-de-bovino", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-bovinos", "para": "agua-fria", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-bovinos", "para": "mirepoix", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-bovinos", "para": "sachet-depices", "relacao": "feito_com" },
+    { "de": "fundo-claro-de-bovinos", "para": "escumar", "relacao": "feito_com" },
+
+    { "de": "fundo-escuro-de-bovinos", "para": "fundos", "relacao": "e_um" },
+    { "de": "fundo-escuro-de-bovinos", "para": "ossos-de-bovino", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "agua-fria", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "mirepoix", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "extrato-de-tomate", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "cebola-brule", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "sachet-depices", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "pincar", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "deglacear", "relacao": "feito_com" },
+    { "de": "fundo-escuro-de-bovinos", "para": "escumar", "relacao": "feito_com" },
+
+    { "de": "fume-de-peixe", "para": "fundos", "relacao": "e_um" },
+    { "de": "fume-de-peixe", "para": "espinhas-de-peixe", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "manteiga", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "mirepoix-branco", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "vinho-branco-seco", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "agua-fria", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "sachet-depices", "relacao": "feito_com" },
+    { "de": "fume-de-peixe", "para": "deglacear", "relacao": "feito_com" },
+
+    { "de": "fundo-de-legumes", "para": "fundos", "relacao": "e_um" },
+    { "de": "fundo-de-legumes", "para": "agua-fria", "relacao": "feito_com" },
+    { "de": "fundo-de-legumes", "para": "mirepoix", "relacao": "feito_com" },
+    { "de": "fundo-de-legumes", "para": "alho-poro", "relacao": "feito_com" },
+    { "de": "fundo-de-legumes", "para": "sachet-depices", "relacao": "feito_com" },
+
+    { "de": "remouillage", "para": "fundos", "relacao": "e_um" },
+    { "de": "remouillage", "para": "fundo-escuro-de-bovinos", "relacao": "derivado_de" },
+    { "de": "remouillage", "para": "agua-fria", "relacao": "feito_com" },
+
+    { "de": "glace-de-viande", "para": "fundo-escuro-de-bovinos", "relacao": "derivado_de" },
+    { "de": "glace-de-viande", "para": "remouillage", "relacao": "derivado_de" }
+  ]
+}

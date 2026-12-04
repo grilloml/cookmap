@@ -3,6 +3,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -17,6 +18,9 @@ class NovoItemEntrada(BaseModel):
     nome: str
     tipo: TipoItem
     descricao: str = ""
+    capitulo: str = "Geral"
+    conectar_com_id: Optional[str] = None
+    relacao: Optional[str] = None
 
 
 def gerar_id(nome: str) -> str:
@@ -76,10 +80,39 @@ def criar_item(entrada: NovoItemEntrada):
         nome=entrada.nome.strip(),
         tipo=entrada.tipo,
         descricao=entrada.descricao.strip(),
+        capitulo=(entrada.capitulo or "Geral").strip(),
     )
     itens.append(novo_item)
+
+    if entrada.conectar_com_id and entrada.relacao:
+        if any(i.id == entrada.conectar_com_id for i in itens):
+            ligacoes.append(
+                Ligacao(
+                    de=novo_id,
+                    para=entrada.conectar_com_id,
+                    relacao=entrada.relacao,
+                )
+            )
+
     salvar_dados(itens, ligacoes)
     return novo_item
+
+
+@app.put("/itens/{item_id}")
+def atualizar_item(item_id: str, item_atualizado: Item):
+    itens, ligacoes = carregar_dados()
+    for i, item in enumerate(itens):
+        if item.id == item_id:
+            itens[i] = Item(
+                id=item_id,
+                nome=item_atualizado.nome.strip(),
+                tipo=item_atualizado.tipo,
+                descricao=item_atualizado.descricao.strip(),
+                capitulo=(item_atualizado.capitulo or "Geral").strip(),
+            )
+            salvar_dados(itens, ligacoes)
+            return itens[i]
+    raise HTTPException(status_code=404, detail="Item não encontrado.")
 
 
 @app.delete("/itens/{item_id}")
@@ -127,11 +160,11 @@ def criar_ligacao(nova: Ligacao):
 
 
 @app.delete("/ligacoes")
-def excluir_ligacao(alvo: Ligacao):
+def excluir_ligacao(de: str, para: str, relacao: str):
     itens, ligacoes = carregar_dados()
     novas_ligacoes = [
         l for l in ligacoes
-        if not (l.de == alvo.de and l.para == alvo.para and l.relacao == alvo.relacao)
+        if not (l.de == de and l.para == para and l.relacao == relacao)
     ]
 
     if len(novas_ligacoes) == len(ligacoes):

@@ -1,31 +1,31 @@
-from enum import Enum
 from pydantic import BaseModel
-
+from typing import Optional
+from enum import Enum
 
 class TipoItem(str, Enum):
-    INGREDIENTE = "ingrediente"
-    TECNICA = "tecnica"
-    PREPARO_BASE = "preparo_base"
-    RECEITA = "receita"
-    COZINHA = "cozinha"
-    CATEGORIA = "categoria"
-
+    ingrediente = "ingrediente"
+    tecnica = "tecnica"
+    preparo_base = "preparo_base"
+    receita = "receita"
+    categoria = "categoria"
+    cozinha = "cozinha"
 
 class Item(BaseModel):
-    id: str
+    id: Optional[str] = None
     nome: str
     tipo: TipoItem
     descricao: str = ""
-
-
-class TipoRelacao(str, Enum):
-    FEITO_COM = "feito_com"
-    DERIVADO_DE = "derivado_de"
-    ORIGEM = "origem"
-    E_UM = "e_um"
-
+    capitulo: str = "Geral"
 
 class Ligacao(BaseModel):
     de: str
     para: str
-    relacao: TipoRelacao
+    relacao: str
+
+class NovoItemComConexao(BaseModel):
+    nome: str
+    tipo: TipoItem
+    descricao: str = ""
+    capitulo: str = "Geral"
+    conectar_com_id: Optional[str] = None
+    relacao: Optional[str] = None
