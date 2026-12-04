@@ -3,11 +3,11 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from models import Item, TipoItem, Ligacao
+from models import Item, TipoItem, Ligacao, IngredienteLinha
 
 app = FastAPI()
 ARQUIVO_DADOS = Path("dados.json")
@@ -19,6 +19,10 @@ class NovoItemEntrada(BaseModel):
     tipo: TipoItem
     descricao: str = ""
     capitulo: str = "Geral"
+    rendimento: str = ""
+    tempo: str = ""
+    ingredientes_tabela: List[IngredienteLinha] = []
+    preparo: List[str] = []
     conectar_com_id: Optional[str] = None
     relacao: Optional[str] = None
 
@@ -81,6 +85,10 @@ def criar_item(entrada: NovoItemEntrada):
         tipo=entrada.tipo,
         descricao=entrada.descricao.strip(),
         capitulo=(entrada.capitulo or "Geral").strip(),
+        rendimento=entrada.rendimento.strip(),
+        tempo=entrada.tempo.strip(),
+        ingredientes_tabela=entrada.ingredientes_tabela,
+        preparo=[p.strip() for p in entrada.preparo if p.strip()],
     )
     itens.append(novo_item)
 
@@ -109,6 +117,10 @@ def atualizar_item(item_id: str, item_atualizado: Item):
                 tipo=item_atualizado.tipo,
                 descricao=item_atualizado.descricao.strip(),
                 capitulo=(item_atualizado.capitulo or "Geral").strip(),
+                rendimento=item_atualizado.rendimento.strip(),
+                tempo=item_atualizado.tempo.strip(),
+                ingredientes_tabela=item_atualizado.ingredientes_tabela,
+                preparo=[p.strip() for p in item_atualizado.preparo if p.strip()],
             )
             salvar_dados(itens, ligacoes)
             return itens[i]

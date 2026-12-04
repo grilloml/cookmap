@@ -1,6 +1,7 @@
-from pydantic import BaseModel
-from typing import Optional
 from enum import Enum
+from typing import List, Optional
+from pydantic import BaseModel
+
 
 class TipoItem(str, Enum):
     ingrediente = "ingrediente"
@@ -10,22 +11,25 @@ class TipoItem(str, Enum):
     categoria = "categoria"
     cozinha = "cozinha"
 
+
+class IngredienteLinha(BaseModel):
+    nome: str
+    quantidade: str = ""
+
+
 class Item(BaseModel):
-    id: Optional[str] = None
+    id: str
     nome: str
     tipo: TipoItem
     descricao: str = ""
     capitulo: str = "Geral"
+    rendimento: str = ""
+    tempo: str = ""
+    ingredientes_tabela: List[IngredienteLinha] = []
+    preparo: List[str] = []
+
 
 class Ligacao(BaseModel):
     de: str
     para: str
     relacao: str
-
-class NovoItemComConexao(BaseModel):
-    nome: str
-    tipo: TipoItem
-    descricao: str = ""
-    capitulo: str = "Geral"
-    conectar_com_id: Optional[str] = None
-    relacao: Optional[str] = None
